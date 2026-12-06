@@ -1,0 +1,42 @@
+# Composer dependencies
+/vendor/
+composer.phar
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# SQLite database files (local dev/runtime)
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Logs, cache & temporary runtime files
+/logs/
+/cache/
+/tmp/
+*.log
+
+# User uploaded files (keep directory structure if needed)
+/public/uploads/*
+!/public/uploads/.gitkeep
+
+# Node / frontend assets (if using npm/Vite/Tailwind)
+/node_modules/
+/public/build/
+/public/dist/
+
+# IDE & editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS metadata files
+.DS_Store
+Thumbs.db
