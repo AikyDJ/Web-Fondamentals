@@ -1,0 +1,39 @@
+PRAGMA foreign_keys = ON;
+
+-- 1. UTILISATEURS & AUTHENTIFICATION / PROFIL (Besoins 1, 2, 9)
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    password_hash TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'etudiant' CHECK (role IN ('admin', 'user', 'gestionnaire')),
+    is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+
+    -- Sécurité connexion & anti-brute-force (Besoin 1)
+    login_attempts INTEGER NOT NULL DEFAULT 0,
+    locked_until TEXT DEFAULT NULL,
+    last_login_at TEXT DEFAULT NULL,
+
+
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%S', 'now', 'localtime')),
+    updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%S', 'now', 'localtime'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
+
+-- Compteur
+CREATE TABLE IF NOT EXISTS compteur(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    num_serie INTEGER NOT NULL
+
+);
+
+
+CREATE TABLE IF NOT EXISTS releve consomation(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    compteur_id INTEGER NOT NULL,
+    consomation_id INTEGER NOT NULL,
+    date_relever DATE NOT NULL,
+    FOREIGN KEY (compteur_id) REFERENCES compteur(id),
+    FOREIGN KEY (consomation_id) REFERENCES consomation(id)
+);
