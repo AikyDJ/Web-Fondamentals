@@ -41,7 +41,7 @@ class JiramaViewsTest extends TestCase
         $twig->addGlobal('csp_nonce', 'test-nonce');
 
         foreach (self::pages() as $name => $data) {
-            $html = $twig->render('jirama/' . $name . '.twig', $data);
+            $html = $twig->render('jirama/' . $name . '.html', $data);
 
             $this->assertStringContainsString('<!DOCTYPE html>', $html, $name);
             $this->assertStringContainsString('<title>', $html, $name);
@@ -61,7 +61,7 @@ class JiramaViewsTest extends TestCase
         $twig->addGlobal('csp_nonce', 'test-nonce');
 
         foreach (['tableau_de_bord', 'compteurs', 'facturation', 'mobile', 'utilisateurs'] as $name) {
-            $html = $twig->render('jirama/' . $name . '.twig', ['sidebar_active' => $name, 'sidebar_user' => null]);
+            $html = $twig->render('jirama/' . $name . '.html', ['sidebar_active' => $name, 'sidebar_user' => null]);
 
             $this->assertStringContainsString('Navigation principale', $html, $name);
             $this->assertStringContainsString('href="/tableau-de-bord"', $html, $name);
@@ -79,7 +79,7 @@ class JiramaViewsTest extends TestCase
         $twig->addGlobal('base_url', '/');
         $twig->addGlobal('csp_nonce', 'test-nonce');
 
-        $html = $twig->render('jirama/compteurs.twig', ['sidebar_active' => 'compteurs', 'sidebar_user' => null]);
+        $html = $twig->render('jirama/compteurs.html', ['sidebar_active' => 'compteurs', 'sidebar_user' => null]);
         $this->assertStringContainsString('bg-light-primary text-light-on-primary font-label text-label-lg', $html);
     }
 }

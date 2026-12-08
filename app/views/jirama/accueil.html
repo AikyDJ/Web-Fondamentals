@@ -1,4 +1,4 @@
-{% extends 'jirama/layout.twig' %}
+{% extends 'jirama/layout.html' %}
 {% block title %}Rano & Jiro Madagascar — Service National Eau & Électricité{% endblock %}
 {% block body %}
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
@@ -31,10 +31,10 @@
         </nav>
 
         <div class="flex items-center">
-          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="{{ base_url }}connexion" class="inline-flex items-center justify-center gap-gutter-sm rounded bg-light-primary text-light-on-primary px-gutter-md py-gutter-sm font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+          <a data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="{{ base_url }}connexion" class="inline-flex items-center justify-center gap-gutter-sm rounded bg-light-primary text-light-on-primary px-gutter-md py-gutter-sm font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
             <span data-design-text-token="label-lg">Se connecter</span>
-          </button>
+          </a>
         </div>
       </div>
     </header>
@@ -58,10 +58,10 @@
         </p>
 
         <div class="flex flex-wrap items-center justify-center gap-gutter-md">
-          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="{{ base_url }}connexion" class="inline-flex items-center justify-center gap-gutter-sm rounded bg-light-primary text-light-on-primary px-gutter-md py-gutter-sm font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+          <a data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="{{ base_url }}connexion" class="inline-flex items-center justify-center gap-gutter-sm rounded bg-light-primary text-light-on-primary px-gutter-md py-gutter-sm font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
             <span data-design-text-token="label-lg">Se connecter</span>
-          </button>
+          </a>
           <a href="#tarifs" class="inline-flex items-center justify-center gap-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant px-gutter-md py-gutter-sm font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change">
             <span data-design-text-token="label-lg">Consulter les tarifs en Ar</span>
           </a>
@@ -146,10 +146,10 @@
             Par la numérisation des relevés et l'intégration des paiements locaux en Ariary (Ar), notre ambition est d'offrir aux citoyens un service public moderne, calme, fiable et tourné vers l'avenir des générations malagasy.
           </p>
           <div class="pt-gutter-sm">
-            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="{{ base_url }}connexion" class="inline-flex items-center justify-center gap-gutter-sm rounded bg-light-primary text-light-on-primary px-gutter-md py-gutter-sm font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+            <a data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="{{ base_url }}connexion" class="inline-flex items-center justify-center gap-gutter-sm rounded bg-light-primary text-light-on-primary px-gutter-md py-gutter-sm font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
               <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
               <span data-design-text-token="label-lg">Se connecter à la plateforme</span>
-            </button>
+            </a>
           </div>
         </div>
       </section>

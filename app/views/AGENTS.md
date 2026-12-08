@@ -8,11 +8,11 @@ HTML (and fragments) only. **Twig** under `app/views/`. No PHP view files for ne
 
 ## Nuances (easy to get wrong)
 
-1. **Engine:** Twig is registered in `services.php`. Controllers call `$app->render('name', $data)` which maps to Twig (`.twig` optional in the name).
-2. **Layout:** extend `layout.twig` for full pages:
+1. **Engine:** Twig is registered in `services.php`. Controllers call `$app->render('name', $data)` which maps to Twig (`.html` optional in the name). Templates are Twig syntax stored as `.html` files.
+2. **Layout:** extend `layout.html` for full pages:
 
    ```twig
-   {% extends 'layout.twig' %}
+   {% extends 'layout.html' %}
    {% block title %}…{% endblock %}
    {% block body %}…{% endblock %}
    ```
@@ -23,7 +23,7 @@ HTML (and fragments) only. **Twig** under `app/views/`. No PHP view files for ne
 6. **Links:** `{{ base_url }}posts` — Twig global is always normalized with a trailing slash (`Config::baseUrl()`), so `/` or `/myapp` both join correctly.
 7. **CSP:** if you add inline `<script>` or `<style>`, attach `nonce="{{ csp_nonce }}"` and keep `SecurityHeadersMiddleware` in mind.
 8. **Cache:** production uses `app/cache/twig`; debug disables cache. Do not commit compiled cache artifacts.
-9. **Partials:** use `{% include %}` / `{% embed %}`; keep names clear (`posts/_row.twig`).
+9. **Partials:** use `{% include %}` / `{% embed %}`; keep names clear (`posts/_row.html`).
 10. **JSON APIs** do not use Twig — controllers return `$app->json(...)`.
 
 ## Do not

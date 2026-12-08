@@ -10,7 +10,7 @@ use flight\Engine;
  * Rano & Jiro Pro pages (maquettes portées en Twig).
  *
  * Chaque action rend un template sous app/views/jirama/ et passe les
- * variables de la barre latérale partagée (_sidebar.twig) :
+ * variables de la barre latérale partagée (_sidebar.html) :
  *   - sidebar_active : identifiant de l'entrée de navigation active
  *   - sidebar_user   : profil affiché en bas de la barre latérale
  *

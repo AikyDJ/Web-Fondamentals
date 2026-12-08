@@ -83,11 +83,14 @@ $twig->addGlobal('app_env', $config->env());
 // Always trailing slash so {{ base_url }}posts joins correctly under subpaths
 $twig->addGlobal('base_url', $config->baseUrl());
 
-// Map Flight render → Twig (single documented view path)
+// Map Flight render → Twig (single documented view path).
+// Views are Twig templates stored as .html files.
 $app->map('render', function (string $template, array $data = []) use ($app, $twig) {
-    // Allow "welcome" or "welcome.twig"
-    if (substr($template, -5) !== '.twig') {
-        $template .= '.twig';
+    // Accept "welcome", "welcome.html" and legacy "welcome.twig"
+    if (substr($template, -5) === '.twig') {
+        $template = substr($template, 0, -5) . '.html';
+    } elseif (substr($template, -5) !== '.html') {
+        $template .= '.html';
     }
     $app->response()->write($twig->render($template, $data));
 });
