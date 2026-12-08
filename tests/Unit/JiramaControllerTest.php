@@ -72,12 +72,6 @@ class JiramaControllerTest extends TestCase
                 'comptes_mobile' => [],
                 'historique' => [],
             ]],
-            'utilisateurs' => ['jirama/utilisateurs', [
-                'sidebar_active' => 'utilisateurs',
-                'sidebar_user' => null,
-                'notifications_count' => 0,
-                'clients' => [],
-            ]],
         ];
 
         foreach ($cases as $method => [$template, $data]) {

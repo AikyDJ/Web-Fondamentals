@@ -31,15 +31,27 @@ class ClientController
     public function index(): void
     {
         $clients = [];
+    public function detail(string $id): void
+    {
+        $client = null;
         $error = null;
 
         try {
-            $clients = $this->clientService->listClients();
+            $client = $this->clientService->getClientById($clientId);
+            if ($client === null) {
+                $error = "Client introuvable (ID {$clientId}).";
+            }
         } catch (Throwable $e) {
-            // Keep the page renderable even when the DB/table is not ready.
             $error = $e->getMessage();
         }
 
+        $this->app->render('jirama/utilisateur/detail', [
+            'sidebar_active' => 'utilisateurs',
+            'sidebar_user' => null,
+            'client' => $client,
+            'clients_error' => $error,
+        ]);
+    }
         $this->app->render('jirama/utilisateurs', [
             'sidebar_active' => 'utilisateurs',
             'sidebar_user' => null,

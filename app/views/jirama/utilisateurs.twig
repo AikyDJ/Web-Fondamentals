@@ -15,7 +15,8 @@
         <div class="flex items-center gap-gutter-md">
           <div class="relative flex items-center w-64">
             <span aria-hidden="true" class="material-symbols-outlined absolute left-3 text-light-on-surface-variant text-[18px]">search</span>
-            <input type="search" placeholder="Rechercher un utilisateur..." class="w-full rounded bg-light-surface-container-low border border-light-outline-variant pl-9 pr-gutter-md py-gutter-xs font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            <label for="search-box" class="hidden">Rechercher un utilisateur...</label>
+            <input type="search" id="search-box" placeholder="Rechercher un utilisateur..." class="w-full rounded bg-light-surface-container-low border border-light-outline-variant pl-9 pr-gutter-md py-gutter-xs font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
           </div>
           <button type="button" class="inline-flex items-center gap-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface" aria-label="Notifications">
             <span class="material-symbols-outlined text-[18px]">notifications</span>
@@ -62,6 +63,7 @@
                     <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface-variant"><span data-design-text-token="label-lg">Nom complet</span></th>
                     <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface-variant"><span data-design-text-token="label-lg">Rôle</span></th>
                     <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface-variant"><span data-design-text-token="label-lg">Secteur</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface-variant"><span data-design-text-token="label-lg">Actions</span></th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-light-outline-variant">
@@ -79,6 +81,10 @@
                     <td class="px-gutter-md py-gutter-md font-body text-body-sm text-light-on-surface-variant">
                       <span data-design-text-token="body-sm">{{ client.adresse|default('—') }}</span>
                     </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <a href="{{ base_url }}utilisateurs/{{ client.id|default('') }}" class="inline-flex items-center gap-gutter-xs rounded  px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change" aria-label="Voir le profil de {{ client.prenom|default('') }} {{ client.nom|default('') }}">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+                      </a>
                   </tr>
                   {% else %}
                   <tr>
@@ -93,58 +99,7 @@
           </section>
 
           <!-- Formulaire visible de Création d'Utilisateur -->
-          <section class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md" aria-label="Formulaire utilisateur">
-            <header class="pb-gutter-sm border-b border-light-outline-variant">
-              <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Créer ou modifier un utilisateur</h2>
-              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Table Utilisateur · Permissions et accès</p>
-            </header>
-
-            <form class="flex flex-col gap-gutter-md" action="#" method="post">
-              <label class="flex flex-col gap-gutter-xs w-full">
-                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Nom et prénoms</span>
-                <input type="text" placeholder="Nom et prénoms" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
-              </label>
-
-              <label class="flex flex-col gap-gutter-xs w-full">
-                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Adresse e-mail</span>
-                <input type="email" placeholder="nom@entreprise.mg" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
-              </label>
-
-              <div class="grid grid-cols-2 gap-gutter-md">
-                <label class="flex flex-col gap-gutter-xs">
-                  <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Rôle attribué</span>
-                  <select class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
-                    <option>Agent Releveur</option>
-                    <option>Caissière</option>
-                    <option>Administrateur</option>
-                    <option>Client / Abonné</option>
-                  </select>
-                </label>
-                <label class="flex flex-col gap-gutter-xs">
-                  <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Téléphone</span>
-                  <input type="tel" placeholder="034 XX XXX XX" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
-                </label>
-              </div>
-
-              <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
-                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Permissions actives</span>
-                <label class="inline-flex items-center gap-gutter-sm">
-                  <input type="checkbox" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
-                  <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Saisir les relevés et consulter les compteurs</span>
-                </label>
-                <label class="inline-flex items-center gap-gutter-sm">
-                  <input type="checkbox" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
-                  <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Encaisser les paiements en Ariary (Ar)</span>
-                </label>
-              </div>
-
-              <div class="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
-                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center rounded bg-light-primary text-light-on-primary px-gutter-md py-gutter-sm font-label text-label-lg hover:bg-light-primary-container">
-                  <span data-design-text-token="label-lg">Créer l'utilisateur</span>
-                </button>
-              </div>
-            </form>
-          </section>
+          {%  include('jirama/utilisateur/form.twig') %}
 
         </div>
       </main>

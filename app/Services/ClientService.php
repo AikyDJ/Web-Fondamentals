@@ -52,6 +52,41 @@ class ClientService
 
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function getClientById(int $id): ?array
+    {
+        $db = $this->resolveDb();
+        if (!$db instanceof SimplePdo) {
+            throw new RuntimeException('Database is not configured.');
+        }
+
+        $query = "SELECT
+            c.id,
+            c.id_user,
+            c.nom,
+            c.prenom,
+            c.adresse,
+            u.role,
+            u.is_active,
+            u.last_login_at,
+            c.email,
+            c.telephone,
+            c.created_at,
+            c.updated_at
+        FROM client c
+        JOIN users u ON c.id_user = u.id
+        WHERE c.id = :id";
+
+        $stmt = $db->prepare($query);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row === false ? null : $row;
+    }
+
     private function resolveDb(): ?SimplePdo
     {
         try {
