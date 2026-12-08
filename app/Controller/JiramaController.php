@@ -84,13 +84,7 @@ class JiramaController
         ]);
     }
 
-    public function utilisateurs(): void
-    {
-        $this->renderApp('jirama/utilisateurs', 'utilisateurs', [
-            'notifications_count' => 0,
-            'utilisateurs' => [],
-        ]);
-    }
+
 
     /**
      * @param array<string, mixed> $data

@@ -76,7 +76,7 @@ class JiramaControllerTest extends TestCase
                 'sidebar_active' => 'utilisateurs',
                 'sidebar_user' => null,
                 'notifications_count' => 0,
-                'utilisateurs' => [],
+                'clients' => [],
             ]],
         ];
 
