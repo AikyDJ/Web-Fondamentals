@@ -45,8 +45,9 @@ class JiramaViewsTest extends TestCase
 
             $this->assertStringContainsString('<!DOCTYPE html>', $html, $name);
             $this->assertStringContainsString('<title>', $html, $name);
-            $this->assertStringContainsString('assets/js/tailwind-config.js', $html, $name);
             $this->assertStringContainsString('assets/css/jirama.css', $html, $name);
+            $this->assertStringNotContainsString('cdn.tailwindcss.com', $html, $name);
+            $this->assertStringNotContainsString('fonts.googleapis.com', $html, $name);
         }
     }
 

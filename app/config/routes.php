@@ -19,8 +19,8 @@ use flight\net\Router;
 $router->group('', function (Router $router) use ($config) {
     $router->get('/', [HomeController::class, 'index']);
 
-    // Pages Rano & Jiro Pro (maquettes). JiramaCspMiddleware runs after
-    // SecurityHeadersMiddleware and relaxes CSP for these routes only.
+    // Pages Rano & Jiro Pro. JiramaCspMiddleware runs after
+    // SecurityHeadersMiddleware and sets a local-only CSP for these routes.
     $router->group('', function (Router $router) {
         $router->get('/accueil', [JiramaController::class, 'accueil']);
         $router->get('/connexion', [JiramaController::class, 'connexion']);
