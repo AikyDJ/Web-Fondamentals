@@ -66,9 +66,90 @@ class SeedCommand extends AbstractBaseCommand
 
     public static function seed(SimplePdo $db): void
     {
+        self::resetSchema($db);
+
+        $db->beginTransaction();
+        try {
+            $passwordHash = password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT);
+            $userInsert = $db->prepare(
+                "INSERT INTO users (email, password_hash, role, is_active)
+                 VALUES (?, ?, 'user', 0)"
+            );
+            $userInsert->execute(['demo@jirama.test', $passwordHash]);
+
+            $userId = $db->fetchField(
+                'SELECT id FROM users WHERE email = ?',
+                ['demo@jirama.test']
+            );
+            if ($userId === false || $userId === null) {
+                throw new RuntimeException('Unable to find the demo user after inserting it.');
+            }
+
+            $clientInsert = $db->prepare(
+                'INSERT INTO client (id_user, nom, prenom, adresse, email, telephone)
+                 VALUES (?, ?, ?, ?, ?, ?)'
+            );
+            $clientInsert->execute([(int) $userId, 'Rakoto', 'Hery', 'Analakely', 'client@jirama.test', '0340000000']);
+
+            $meterInsert = $db->prepare(
+                'INSERT INTO compteur (user_id, num_serie) VALUES (?, ?)'
+            );
+            $meterInsert->execute([(int) $userId, 74001234]);
+            $meterId = $db->fetchField(
+                'SELECT id FROM compteur WHERE num_serie = ?',
+                [74001234]
+            );
+            if ($meterId === false || $meterId === null) {
+                throw new RuntimeException('Unable to find the demo meter after inserting it.');
+            }
+
+            $readings = [
+                ['2026-12-01', 128.5],
+                ['2026-12-07', 134.2],
+            ];
+            $consumptionInsert = $db->prepare(
+                'INSERT INTO consommation (valeur_kwh) VALUES (?)'
+            );
+            $readingInsert = $db->prepare(
+                'INSERT INTO releve_consommation
+                    (compteur_id, consommation_id, date_releve)
+                 VALUES (?, ?, ?)'
+            );
+
+            foreach ($readings as [$date, $value]) {
+                $consumptionInsert->execute([$value]);
+                $consumptionId = $db->lastInsertId();
+                if ($consumptionId === '0') {
+                    throw new RuntimeException('Unable to retrieve a demo consumption record.');
+                }
+
+                $readingInsert->execute([(int) $meterId, (int) $consumptionId, $date]);
+            }
+
+            $db->commit();
+        } catch (Throwable $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    /**
+     * Reset Jirama tables so the seeder can rebuild a known-good schema/data set.
+     */
+    private static function resetSchema(SimplePdo $db): void
+    {
+        $db->exec('PRAGMA foreign_keys = OFF');
+        $db->exec('DROP TABLE IF EXISTS releve_consommation');
+        $db->exec('DROP TABLE IF EXISTS compteur');
+        $db->exec('DROP TABLE IF EXISTS consommation');
+        $db->exec('DROP TABLE IF EXISTS client');
+        $db->exec('DROP TABLE IF EXISTS users');
         $db->exec('PRAGMA foreign_keys = ON');
+
         $db->exec(
-            "CREATE TABLE IF NOT EXISTS users (
+            "CREATE TABLE users (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 email TEXT NOT NULL UNIQUE COLLATE NOCASE,
                 password_hash TEXT NOT NULL,
@@ -86,7 +167,7 @@ class SeedCommand extends AbstractBaseCommand
         );
         $db->exec('CREATE INDEX IF NOT EXISTS idx_users_role ON users(role)');
         $db->exec(
-            'CREATE TABLE IF NOT EXISTS client (
+            'CREATE TABLE client (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 id_user INTEGER NOT NULL,
                 nom TEXT NOT NULL,
@@ -102,7 +183,7 @@ class SeedCommand extends AbstractBaseCommand
             )'
         );
         $db->exec(
-            'CREATE TABLE IF NOT EXISTS compteur (
+            'CREATE TABLE compteur (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 user_id INTEGER NOT NULL,
                 num_serie INTEGER NOT NULL UNIQUE,
@@ -110,13 +191,13 @@ class SeedCommand extends AbstractBaseCommand
             )'
         );
         $db->exec(
-            'CREATE TABLE IF NOT EXISTS consommation (
+            'CREATE TABLE consommation (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 valeur_kwh REAL NOT NULL
             )'
         );
         $db->exec(
-            'CREATE TABLE IF NOT EXISTS releve_consommation (
+            'CREATE TABLE releve_consommation (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 compteur_id INTEGER NOT NULL,
                 consommation_id INTEGER NOT NULL,
@@ -126,86 +207,5 @@ class SeedCommand extends AbstractBaseCommand
                 UNIQUE (compteur_id, date_releve)
             )'
         );
-
-        $db->beginTransaction();
-        try {
-            $passwordHash = password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT);
-            $userInsert = $db->prepare(
-                "INSERT OR IGNORE INTO users (email, password_hash, role, is_active)
-                 VALUES (?, ?, 'user', 0)"
-            );
-            $userInsert->execute(['demo@jirama.test', $passwordHash]);
-
-            $clientInsert = $db->prepare(
-                'INSERT OR IGNORE INTO client (nom, prenom, adresse, email, telephone)
-                 VALUES (?, ?, ?, ?, ?)'
-            );
-            $clientInsert->execute(['Rakoto', 'Hery', 'Analakely', 'client@jirama.test', '0340000000']);
-
-            $userId = $db->fetchField(
-                'SELECT id FROM users WHERE email = ?',
-                ['demo@jirama.test']
-            );
-            if ($userId === false || $userId === null) {
-                throw new RuntimeException('Unable to find the demo user after inserting it.');
-            }
-
-            $meterId = $db->fetchField(
-                'SELECT id FROM compteur WHERE num_serie = ?',
-                [74001234]
-            );
-            if ($meterId === false || $meterId === null) {
-                $meterInsert = $db->prepare(
-                    'INSERT INTO compteur (user_id, num_serie) VALUES (?, ?)'
-                );
-                $meterInsert->execute([(int) $userId, 74001234]);
-                $meterId = $db->fetchField(
-                    'SELECT id FROM compteur WHERE num_serie = ?',
-                    [74001234]
-                );
-            }
-            if ($meterId === false || $meterId === null) {
-                throw new RuntimeException('Unable to find the demo meter after inserting it.');
-            }
-
-            $readings = [
-                ['2026-12-01', 128.5],
-                ['2026-12-07', 134.2],
-            ];
-            $readingExists = $db->prepare(
-                'SELECT id FROM releve_consommation
-                 WHERE compteur_id = ? AND date_releve = ?'
-            );
-            $consumptionInsert = $db->prepare(
-                'INSERT INTO consommation (valeur_kwh) VALUES (?)'
-            );
-            $readingInsert = $db->prepare(
-                'INSERT INTO releve_consommation
-                    (compteur_id, consommation_id, date_releve)
-                 VALUES (?, ?, ?)'
-            );
-
-            foreach ($readings as [$date, $value]) {
-                $readingExists->execute([(int) $meterId, $date]);
-                if ($readingExists->fetchColumn() !== false) {
-                    continue;
-                }
-
-                $consumptionInsert->execute([$value]);
-                $consumptionId = $db->lastInsertId();
-                if ($consumptionId === '0') {
-                    throw new RuntimeException('Unable to retrieve a demo consumption record.');
-                }
-
-                $readingInsert->execute([(int) $meterId, (int) $consumptionId, $date]);
-            }
-
-            $db->commit();
-        } catch (Throwable $e) {
-            if ($db->inTransaction()) {
-                $db->rollBack();
-            }
-            throw $e;
-        }
     }
 }
