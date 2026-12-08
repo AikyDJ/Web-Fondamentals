@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Avenir solaire et hydroélectrique de Madagascar">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0B3B47"/>
+      <stop offset="0.6" stop-color="#0C4A6E"/>
+      <stop offset="1" stop-color="#002542"/>
+    </linearGradient>
+    <linearGradient id="sun3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FEF3C7"/>
+      <stop offset="1" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1B3B5A"/>
+      <stop offset="1" stop-color="#0B2540"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bg3)"/>
+  <circle cx="500" cy="300" r="150" fill="url(#sun3)" opacity="0.9"/>
+
+  <!-- Champ de panneaux solaires -->
+  <g fill="url(#panel)" stroke="#7DD3FC" stroke-opacity="0.5" stroke-width="3">
+    <rect x="250" y="520" width="220" height="130" rx="8"/>
+    <rect x="500" y="520" width="220" height="130" rx="8"/>
+    <rect x="750" y="520" width="220" height="130" rx="8"/>
+    <rect x="1000" y="520" width="220" height="130" rx="8"/>
+  </g>
+  <g stroke="#7DD3FC" stroke-opacity="0.35" stroke-width="3">
+    <path d="M360 520 V650 M305 585 H415"/>
+    <path d="M610 520 V650 M555 585 H665"/>
+    <path d="M860 520 V650 M805 585 H915"/>
+    <path d="M1110 520 V650 M1055 585 H1165"/>
+  </g>
+
+  <!-- Éoliennes -->
+  <g stroke="#D1E4FF" stroke-width="6" stroke-linecap="round" opacity="0.85">
+    <path d="M1300 660 V420"/>
+    <path d="M1300 420 L1180 350 M1300 420 L1420 350 M1300 420 L1300 550"/>
+    <path d="M1450 680 V470"/>
+    <path d="M1450 470 L1360 415 M1450 470 L1540 415 M1450 470 L1450 575"/>
+  </g>
+
+  <!-- Sol -->
+  <path d="M0 720 Q300 690 600 720 T1200 720 T1600 700 L1600 900 L0 900 Z" fill="#0A2E3A"/>
+</svg>

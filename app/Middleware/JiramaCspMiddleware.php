@@ -5,19 +5,18 @@ declare(strict_types=1);
 namespace App\Middleware;
 
 use flight\Engine;
+use Tracy\Debugger;
 
 /**
- * CSP dédiée aux pages Rano & Jiro (Tailwind Play CDN + Google Fonts).
+ * CSP dédiée aux pages Rano & Jiro Pro.
  *
- * S'exécute APRÈS SecurityHeadersMiddleware dans le groupe de routes jirama
- * et remplace uniquement l'en-tête Content-Security-Policy :
- *   - script-src : CDN Tailwind Play (compilation JIT dans le navigateur) ;
- *   - style-src 'unsafe-inline' : le CDN injecte ses <style> à l'exécution ;
- *   - font-src : polices Google Fonts ;
- *   - img-src https: : visuels éditoriaux hébergés (googleusercontent).
+ * Les assets (Tailwind compilé, polices, images) sont servis localement, donc
+ * aucune origine externe n'est nécessaire. Ce middleware conserve une politique
+ * explicite et autonome pour ces pages, avec le nonce de requête pour les
+ * éventuels styles inline de Tracy en développement.
  *
- * Ce relâchement est délibéré et limité à ce groupe de routes ; le reste de
- * l'application garde la CSP stricte avec nonce (voir SECURITY.md).
+ * S'exécute APRÈS SecurityHeadersMiddleware et remplace uniquement l'en-tête
+ * Content-Security-Policy.
  */
 class JiramaCspMiddleware
 {
@@ -37,11 +36,19 @@ class JiramaCspMiddleware
      */
     public function before(array $params): void
     {
+        $nonce = (string) $this->app->get('csp_nonce');
+
+        // Tracy debug bar injects inline CSS in development.
+        $styleSrc = "'self' 'nonce-{$nonce}'";
+        if (class_exists(Debugger::class) && Debugger::$showBar === true) {
+            $styleSrc = "'self' 'unsafe-inline'";
+        }
+
         $csp = "default-src 'self'; "
-            . "script-src 'self' https://cdn.tailwindcss.com; "
-            . "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-            . "font-src 'self' https://fonts.gstatic.com; "
-            . "img-src 'self' data: https:;";
+            . "script-src 'self' 'nonce-{$nonce}'; "
+            . "style-src {$styleSrc}; "
+            . "font-src 'self'; "
+            . "img-src 'self' data:;";
 
         $this->app->response()->header('Content-Security-Policy', $csp);
     }

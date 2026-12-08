@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Paysage hydroélectrique et solaire de Madagascar">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#002542"/>
+      <stop offset="0.55" stop-color="#0C4A6E"/>
+      <stop offset="1" stop-color="#0F766E"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0B5E66"/>
+      <stop offset="1" stop-color="#063A4A"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FEF3C7"/>
+      <stop offset="1" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <circle cx="1180" cy="250" r="120" fill="url(#sun)" opacity="0.9"/>
+
+  <!-- Montagnes des Hauts-Plateaux -->
+  <path d="M0 560 L260 360 L440 520 L620 300 L860 560 L1050 430 L1280 580 L1600 380 L1600 900 L0 900 Z" fill="#0A3D4E" opacity="0.75"/>
+  <path d="M0 640 L220 500 L430 630 L700 440 L940 640 L1180 520 L1420 660 L1600 560 L1600 900 L0 900 Z" fill="#0B2F3C"/>
+
+  <!-- Retenue d'eau -->
+  <rect y="700" width="1600" height="200" fill="url(#water)"/>
+  <path d="M0 760 Q200 735 400 760 T800 760 T1200 760 T1600 760" fill="none" stroke="#7DD3FC" stroke-opacity="0.35" stroke-width="4"/>
+  <path d="M0 820 Q200 795 400 820 T800 820 T1200 820 T1600 820" fill="none" stroke="#7DD3FC" stroke-opacity="0.2" stroke-width="3"/>
+
+  <!-- Barrage et pylônes -->
+  <rect x="700" y="600" width="230" height="110" rx="6" fill="#0F766E"/>
+  <rect x="720" y="620" width="40" height="90" fill="#0B3B47"/>
+  <rect x="790" y="620" width="40" height="90" fill="#0B3B47"/>
+  <rect x="860" y="620" width="40" height="90" fill="#0B3B47"/>
+
+  <g stroke="#D1E4FF" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.85">
+    <path d="M300 600 L330 430 L360 600 M312 520 L348 520 M306 560 L354 560"/>
+    <path d="M300 430 L500 380 L700 430 M500 380 L500 470"/>
+    <path d="M1100 600 L1130 430 L1160 600 M1112 520 L1148 520 M1106 560 L1154 560"/>
+  </g>
+</svg>

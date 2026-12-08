@@ -1,7 +1,7 @@
 /** @type {import('tailwindcss').Config} */
-globalThis.tailwind = globalThis.tailwind || {};
-globalThis.tailwind.config = {
+module.exports = {
   darkMode: 'class',
+  content: ['./app/views/**/*.html'],
   theme: {
     extend: {
       colors: {
@@ -67,12 +67,12 @@ globalThis.tailwind.config = {
         'dark-inverse-primary': '#436182',
       },
       borderRadius: {
-        'sm': '6px',
-        'DEFAULT': '8px',
-        'md': '12px',
-        'lg': '16px',
-        'xl': '24px',
-        'full': '9999px',
+        sm: '6px',
+        DEFAULT: '8px',
+        md: '12px',
+        lg: '16px',
+        xl: '24px',
+        full: '9999px',
       },
       spacing: {
         'gutter-xs': '4px',
@@ -80,16 +80,16 @@ globalThis.tailwind.config = {
         'gutter-md': '16px',
         'gutter-lg': '24px',
         'gutter-xl': '32px',
-        'section': '48px',
+        section: '48px',
         'page-margin': '32px',
       },
       fontFamily: {
-        'display': ['"Wix Madefor Display"', 'sans-serif'],
-        'headline': ['"Wix Madefor Display"', 'sans-serif'],
-        'title': ['"Instrument Sans"', 'sans-serif'],
-        'body': ['"Instrument Sans"', 'sans-serif'],
-        'label': ['"Instrument Sans"', 'sans-serif'],
-        'mono': ['"Spline Sans Mono"', 'monospace'],
+        display: ['"Wix Madefor Display"', 'sans-serif'],
+        headline: ['"Wix Madefor Display"', 'sans-serif'],
+        title: ['"Instrument Sans"', 'sans-serif'],
+        body: ['"Instrument Sans"', 'sans-serif'],
+        label: ['"Instrument Sans"', 'sans-serif'],
+        mono: ['"Spline Sans Mono"', 'monospace'],
       },
       fontSize: {
         'display-md': ['34px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
@@ -120,5 +120,8 @@ globalThis.tailwind.config = {
       },
     },
   },
+  plugins: [
+    require('@tailwindcss/forms'),
+    require('@tailwindcss/container-queries'),
+  ],
 };
-if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;

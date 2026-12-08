@@ -17,11 +17,11 @@ use App\Utils\DatabaseFactory;
 use flight\net\Router;
 
 $router->group('', function (Router $router) use ($config) {
-    $router->get('/', [HomeController::class, 'index']);
+    $router->get('/', [JiramaController::class, 'accueil']);
 
-    // Pages Rano & Jiro Pro (maquettes). JiramaCspMiddleware runs after
-    // SecurityHeadersMiddleware and relaxes CSP for these routes only.
-    $router->group('', function (Router $router) {
+    //Mande ilay Routes rehetra mila alamina fotsiny ny fomba fanaovana any ilay group function fa tsy tadididko 
+    //Loatra ny fanaovana any ilay izy
+    $router->group('/', function (Router $router) {
         $router->get('/accueil', [JiramaController::class, 'accueil']);
         $router->get('/connexion', [JiramaController::class, 'connexion']);
         $router->get('/tableau-de-bord', [JiramaController::class, 'tableauDeBord']);
@@ -31,7 +31,7 @@ $router->group('', function (Router $router) use ($config) {
         $router->get('/utilisateurs', [JiramaController::class, 'utilisateurs']);
     }, [JiramaCspMiddleware::class]);
 
-    // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
+    ///Ito mo ilay any FlightPHP donc tsy izao no nanao anle izy
     if (DatabaseFactory::isEnabled($config)) {
         $router->get('/posts', [PostController::class, 'index']);
         $router->get('/posts/@id:[0-9]+', [PostController::class, 'show']);
