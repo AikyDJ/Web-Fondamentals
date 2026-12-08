@@ -10,9 +10,13 @@ use flight\Engine;
  * Rano & Jiro Pro pages (maquettes portées en Twig).
  *
  * Chaque action rend un template sous app/views/jirama/ et passe les
- * variables de la barre latérale partagée (_sidebar.html) :
+ * variables de la barre latérale partagée (_sidebar.twig) :
  *   - sidebar_active : identifiant de l'entrée de navigation active
- *   - sidebar_user   : profil affiché en bas de la barre latérale
+ *   - sidebar_user   : profil affiché en bas de la barre latérale (null tant
+ *                      que l'authentification n'est pas branchée)
+ *
+ * Les listes sont volontairement vides : les templates contiennent un seul
+ * modèle de ligne/carte, prêt à être alimenté par la base de données.
  *
  * No Flight:: facade. No $_ENV.
  */
@@ -41,45 +45,61 @@ class JiramaController
 
     public function tableauDeBord(): void
     {
-        $this->renderApp('jirama/tableau_de_bord', 'tableau_de_bord');
+        $this->renderApp('jirama/tableau_de_bord', 'tableau_de_bord', [
+            'notifications_count' => 0,
+            'metrics' => [],
+            'mouvements' => [],
+            'notifications' => [],
+        ]);
     }
 
     public function compteurs(): void
     {
-        $this->renderApp('jirama/compteurs', 'compteurs');
+        $this->renderApp('jirama/compteurs', 'compteurs', [
+            'notifications_count' => 0,
+            'compteurs' => [],
+            'total_compteurs' => 0,
+            'consommation' => 0,
+            'tarif' => 0,
+            'montant' => 0,
+        ]);
     }
 
     public function facturation(): void
     {
         $this->renderApp('jirama/facturation', 'facturation', [
-            'initial' => 'FR',
-            'name' => 'Fanja R.',
-            'role' => 'Caissière',
+            'notifications_count' => 0,
+            'factures' => [],
+            'facture_active' => null,
+            'modes_paiement' => [],
         ]);
     }
 
     public function mobile(): void
     {
         $this->renderApp('jirama/mobile', 'mobile', [
-            'initial' => 'FR',
-            'name' => 'Fanja R.',
-            'role' => 'Caissière',
+            'notifications_count' => 0,
+            'comptes_mobile' => [],
+            'historique' => [],
         ]);
     }
 
     public function utilisateurs(): void
     {
-        $this->renderApp('jirama/utilisateurs', 'utilisateurs');
+        $this->renderApp('jirama/utilisateurs', 'utilisateurs', [
+            'notifications_count' => 0,
+            'utilisateurs' => [],
+        ]);
     }
 
     /**
-     * @param array{initial: string, name: string, role: string}|null $user
+     * @param array<string, mixed> $data
      */
-    private function renderApp(string $template, string $active, ?array $user = null): void
+    private function renderApp(string $template, string $active, array $data = []): void
     {
-        $this->app->render($template, [
+        $this->app->render($template, array_merge([
             'sidebar_active' => $active,
-            'sidebar_user' => $user,
-        ]);
+            'sidebar_user' => null,
+        ], $data));
     }
 }

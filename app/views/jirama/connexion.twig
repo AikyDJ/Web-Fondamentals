@@ -1,4 +1,4 @@
-{% extends 'jirama/layout.html' %}
+{% extends 'jirama/layout.twig' %}
 {% block title %}Connexion & Rôles — Rano & Jiro Pro{% endblock %}
 {% block body %}
   <div class="min-h-[1024px] flex flex-col justify-between p-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
@@ -12,16 +12,18 @@
         <span class="font-headline text-headline-md text-light-on-surface ml-gutter-sm" data-design-text-token="headline-md">Rano & Jiro Pro</span>
       </div>
 
+      {% if notification is defined and notification %}
       <!-- COMPONENT: alert-info -->
       <div role="alert" data-component-id="alert-info" data-component-type="alert" data-component-variant="info" class="flex items-center justify-between gap-gutter-md bg-light-secondary-container border border-light-outline-variant rounded-md px-gutter-md py-gutter-xs text-light-on-secondary-container">
         <div class="flex items-center gap-gutter-sm">
           <span class="material-symbols-outlined text-light-primary text-[18px]" aria-hidden="true">notifications_active</span>
-          <span class="font-body text-body-sm" data-design-text-token="body-sm">Session multi-utilisateur prête · Serveur Antananarivo synchronisé</span>
+          <span class="font-body text-body-sm" data-design-text-token="body-sm">{{ notification }}</span>
         </div>
         <button type="button" aria-label="Fermer la notification" class="text-light-on-surface-variant hover:text-light-on-surface p-gutter-xs rounded">
           <span class="material-symbols-outlined text-[16px]">close</span>
         </button>
       </div>
+      {% endif %}
     </header>
 
     <!-- Fenêtre centrale macOS : Connexion + Sélection rapide de rôle -->
@@ -43,13 +45,13 @@
               <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Adresse e-mail professionnelle</span>
               <div class="relative flex items-center">
                 <span aria-hidden="true" class="material-symbols-outlined absolute left-3 text-light-on-surface-variant text-[18px]">mail</span>
-                <input type="email" value="miora.andrianantenaina@ranojiro.mg" placeholder="nom@entreprise.mg" inputmode="email" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <input type="email" placeholder="nom@entreprise.mg" inputmode="email" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
               </div>
             </label>
 
             <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs w-full">
               <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Mot de passe</span>
-              <input type="password" value="••••••••••••" placeholder="Votre mot de passe" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <input type="password" placeholder="Votre mot de passe" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
             </label>
 
             <div class="flex items-center justify-between gap-gutter-md pt-gutter-xs">
@@ -79,39 +81,23 @@
           </div>
 
           <div class="grid grid-cols-1 gap-gutter-md">
+            {% for profil in profils|default([]) %}
             <!-- COMPONENT: card-interactive-2 -->
-            <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="bg-light-surface-container-lowest border border-light-primary rounded-md p-gutter-md flex items-center justify-between gap-gutter-md transition-colors duration-state-change ease-state-change cursor-pointer">
+            <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="bg-light-surface-container-lowest border {% if profil.actif|default(false) %}border-light-primary{% else %}border-light-outline-variant hover:border-light-primary{% endif %} rounded-md p-gutter-md flex items-center justify-between gap-gutter-md transition-colors duration-state-change ease-state-change cursor-pointer">
               <div class="flex items-center gap-gutter-md">
-                <div class="w-10 h-10 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-title text-title-md">MA</div>
+                <div class="w-10 h-10 rounded-full {% if profil.actif|default(false) %}bg-light-primary text-light-on-primary{% else %}bg-light-secondary-container text-light-primary{% endif %} flex items-center justify-center font-title text-title-md">{{ profil.initial }}</div>
                 <div>
-                  <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Andrianantenaina Miora</h3>
-                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Administratrice · Accès complet & tarifs Ar</p>
+                  <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">{{ profil.nom }}</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">{{ profil.role }}</p>
                 </div>
               </div>
+              {% if profil.actif|default(false) %}
               <span class="font-label text-label-sm bg-light-secondary-container text-light-primary px-gutter-sm py-gutter-xs rounded-full" data-design-text-token="label-sm">Actif</span>
-            </div>
-
-            <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-md transition-colors duration-state-change ease-state-change hover:border-light-primary cursor-pointer">
-              <div class="flex items-center gap-gutter-md">
-                <div class="w-10 h-10 rounded-full bg-light-secondary-container text-light-primary flex items-center justify-center font-title text-title-md">TR</div>
-                <div>
-                  <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Randrianasolo Tiana</h3>
-                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Agent Releveur · Saisie des index terrain</p>
-                </div>
-              </div>
+              {% else %}
               <span class="material-symbols-outlined text-light-on-surface-variant text-[20px]">arrow_forward</span>
+              {% endif %}
             </div>
-
-            <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-md transition-colors duration-state-change ease-state-change hover:border-light-primary cursor-pointer">
-              <div class="flex items-center gap-gutter-md">
-                <div class="w-10 h-10 rounded-full bg-light-secondary-container text-light-primary flex items-center justify-center font-title text-title-md">FR</div>
-                <div>
-                  <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Rasoamanarivo Fanja</h3>
-                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Caissière · Encaissements & Mobile Money</p>
-                </div>
-              </div>
-              <span class="material-symbols-outlined text-light-on-surface-variant text-[20px]">arrow_forward</span>
-            </div>
+            {% endfor %}
           </div>
 
           <div class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between text-light-on-surface-variant">

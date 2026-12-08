@@ -36,14 +36,48 @@ class JiramaControllerTest extends TestCase
         return $app;
     }
 
-    public function testAppPagesPassSidebarVariables(): void
+    public function testAppPagesPassSidebarVariablesAndEmptyLists(): void
     {
         $cases = [
-            'tableauDeBord' => ['jirama/tableau_de_bord', ['sidebar_active' => 'tableau_de_bord', 'sidebar_user' => null]],
-            'compteurs' => ['jirama/compteurs', ['sidebar_active' => 'compteurs', 'sidebar_user' => null]],
-            'facturation' => ['jirama/facturation', ['sidebar_active' => 'facturation', 'sidebar_user' => ['initial' => 'FR', 'name' => 'Fanja R.', 'role' => 'Caissière']]],
-            'mobile' => ['jirama/mobile', ['sidebar_active' => 'mobile', 'sidebar_user' => ['initial' => 'FR', 'name' => 'Fanja R.', 'role' => 'Caissière']]],
-            'utilisateurs' => ['jirama/utilisateurs', ['sidebar_active' => 'utilisateurs', 'sidebar_user' => null]],
+            'tableauDeBord' => ['jirama/tableau_de_bord', [
+                'sidebar_active' => 'tableau_de_bord',
+                'sidebar_user' => null,
+                'notifications_count' => 0,
+                'metrics' => [],
+                'mouvements' => [],
+                'notifications' => [],
+            ]],
+            'compteurs' => ['jirama/compteurs', [
+                'sidebar_active' => 'compteurs',
+                'sidebar_user' => null,
+                'notifications_count' => 0,
+                'compteurs' => [],
+                'total_compteurs' => 0,
+                'consommation' => 0,
+                'tarif' => 0,
+                'montant' => 0,
+            ]],
+            'facturation' => ['jirama/facturation', [
+                'sidebar_active' => 'facturation',
+                'sidebar_user' => null,
+                'notifications_count' => 0,
+                'factures' => [],
+                'facture_active' => null,
+                'modes_paiement' => [],
+            ]],
+            'mobile' => ['jirama/mobile', [
+                'sidebar_active' => 'mobile',
+                'sidebar_user' => null,
+                'notifications_count' => 0,
+                'comptes_mobile' => [],
+                'historique' => [],
+            ]],
+            'utilisateurs' => ['jirama/utilisateurs', [
+                'sidebar_active' => 'utilisateurs',
+                'sidebar_user' => null,
+                'notifications_count' => 0,
+                'utilisateurs' => [],
+            ]],
         ];
 
         foreach ($cases as $method => [$template, $data]) {
