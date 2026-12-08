@@ -87,13 +87,13 @@ $twig->addGlobal('app_env', $config->env());
 $twig->addGlobal('base_url', $config->baseUrl());
 
 // Map Flight render → Twig (single documented view path).
-// Views are Twig templates stored as .html files.
+// Views are Twig templates stored as .twig files.
 $app->map('render', function (string $template, array $data = []) use ($app, $twig) {
-    // Accept "welcome", "welcome.html" and legacy "welcome.twig"
-    if (substr($template, -5) === '.twig') {
-        $template = substr($template, 0, -5) . '.html';
-    } elseif (substr($template, -5) !== '.html') {
-        $template .= '.html';
+    // Accept "welcome", "welcome.twig" and legacy "welcome.html"
+    if (substr($template, -5) === '.html') {
+        $template = substr($template, 0, -5) . '.twig';
+    } elseif (substr($template, -5) !== '.twig') {
+        $template .= '.twig';
     }
     $app->response()->write($twig->render($template, $data));
 });

@@ -41,7 +41,7 @@ class JiramaViewsTest extends TestCase
         $twig->addGlobal('csp_nonce', 'test-nonce');
 
         foreach (self::pages() as $name => $data) {
-            $html = $twig->render('jirama/' . $name . '.html', $data);
+            $html = $twig->render('jirama/' . $name . '.twig', $data);
 
             $this->assertStringContainsString('<!DOCTYPE html>', $html, $name);
             $this->assertStringContainsString('<title>', $html, $name);
@@ -62,12 +62,31 @@ class JiramaViewsTest extends TestCase
         $twig->addGlobal('csp_nonce', 'test-nonce');
 
         foreach (['tableau_de_bord', 'compteurs', 'facturation', 'mobile', 'utilisateurs'] as $name) {
-            $html = $twig->render('jirama/' . $name . '.html', ['sidebar_active' => $name, 'sidebar_user' => null]);
+            $html = $twig->render('jirama/' . $name . '.twig', [
+                'sidebar_active' => $name,
+                'sidebar_user' => ['initial' => 'MA', 'name' => 'Miora A.', 'role' => 'Administratrice'],
+            ]);
 
             $this->assertStringContainsString('Navigation principale', $html, $name);
             $this->assertStringContainsString('href="/tableau-de-bord"', $html, $name);
             $this->assertStringContainsString('href="/connexion"', $html, $name);
         }
+    }
+
+    public function testSidebarHidesProfileWhenNoUser(): void
+    {
+        $viewsPath = dirname(__DIR__, 2) . '/app/views';
+        $twig = new Environment(new FilesystemLoader($viewsPath), [
+            'cache' => false,
+            'strict_variables' => true,
+        ]);
+        $twig->addGlobal('base_url', '/');
+        $twig->addGlobal('csp_nonce', 'test-nonce');
+
+        $html = $twig->render('jirama/tableau_de_bord.twig', ['sidebar_active' => 'tableau_de_bord', 'sidebar_user' => null]);
+
+        $this->assertStringContainsString('Navigation principale', $html);
+        $this->assertStringNotContainsString('href="/connexion"', $html);
     }
 
     public function testSidebarMarksActiveItem(): void
@@ -80,7 +99,7 @@ class JiramaViewsTest extends TestCase
         $twig->addGlobal('base_url', '/');
         $twig->addGlobal('csp_nonce', 'test-nonce');
 
-        $html = $twig->render('jirama/compteurs.html', ['sidebar_active' => 'compteurs', 'sidebar_user' => null]);
+        $html = $twig->render('jirama/compteurs.twig', ['sidebar_active' => 'compteurs', 'sidebar_user' => null]);
         $this->assertStringContainsString('bg-light-primary text-light-on-primary font-label text-label-lg', $html);
     }
 }

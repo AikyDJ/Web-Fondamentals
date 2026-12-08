@@ -76,7 +76,7 @@ public/index.php
 | Models | `App\Model\…` → `app/Model/` |
 | Utils classes | `App\Utils\…` → `app/Utils/` |
 | CLI commands | `App\Command\…` → `app/commands/` (Runway scans this path) |
-| Views | `app/views/*.html` (not PHP classes; rendered by Twig) |
+| Views | `app/views/*.twig` (not PHP classes; rendered by Twig) |
 | Framework | `flight\…` (unchanged) |
 
 Composer PSR-4: `"App\\": "app/"`. Directory names **must** match case on Linux.
@@ -95,7 +95,7 @@ Composer PSR-4: `"App\\": "app/"`. Directory names **must** match case on Linux.
 | Model | `app/Model/` | Extend `flight\ActiveRecord`; pass SimplePdo |
 | Migration | `migrations/` | SQLite: `YYYYMMDDHHMMSS_description.sql`; MySQL: `…_description.mysql.sql`; then `php runway migrate` |
 | Config key | sample + ENV_MAP + Config | Literals in `config.php`; secrets in `.env` |
-| View | `app/views/` | Twig templates stored as `.html`; extend `layout.html` when HTML |
+| View | `app/views/` | Twig templates stored as `.twig`; extend `layout.twig` when HTML |
 | Command | `app/commands/` | Extend Runway `AbstractBaseCommand` |
 
 ---
@@ -220,7 +220,7 @@ npm run watch:css  # rebuild CSS on change while editing views
 ```
 
 - Do not edit `public/assets/css/jirama.css` by hand — it is generated.
-- Add new utility classes in templates (`app/views/**/*.html`), then rerun `npm run build`.
+- Add new utility classes in templates (`app/views/**/*.twig`), then rerun `npm run build`.
 - Keep `resources/css/jirama.css` as the only Tailwind entry point.
 
 ---
