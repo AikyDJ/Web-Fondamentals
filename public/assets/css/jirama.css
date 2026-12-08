@@ -1,0 +1,6 @@
+.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;}
+.hero-banner-gradient { background: linear-gradient(135deg, #002542 0%, #0C4A6E 55%, #0F766E 100%);}
+.bento-featured { background: linear-gradient(145deg, #002542 0%, #0D5C63 100%); color: #FFFFFF;}
+.pill-eau { background-color: #E0F2FE; color: #0369A1; border: 1px solid #BAE6FD;}
+.pill-elec { background-color: #FEF3C7; color: #B45309; border: 1px solid #FDE68A;}
+.pill-actif { background-color: #DCFCE7; color: #15803D; border: 1px solid #BBF7D0;}
