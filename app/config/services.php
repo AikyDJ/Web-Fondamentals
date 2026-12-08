@@ -56,7 +56,10 @@ if (Debugger::$showBar === true && PHP_SAPI !== 'cli' && class_exists(TracyExten
 $db = null;
 if (DatabaseFactory::isEnabled($config)) {
     $db = DatabaseFactory::create($config);
-    // Optional Flight::db() for ecosystem code; app layer should inject SimplePdo
+    // Expose the connection as a variable (`$app->get('db')`) and as a mapped
+    // callable (`$app->db()` / `Flight::db()`). Both forms are used across the
+    // app/ecosystem, so keep them in sync.
+    $app->set('db', $db);
     $app->map('db', function () use ($db) {
         return $db;
     });

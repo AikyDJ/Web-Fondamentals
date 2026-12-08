@@ -8,6 +8,7 @@
  * @var \App\Utils\Config $config
  */
 
+use App\Controller\ClientController;
 use App\Controller\HomeController;
 use App\Controller\JiramaController;
 use App\Controller\PostController;
@@ -28,7 +29,7 @@ $router->group('', function (Router $router) use ($config) {
         $router->get('/compteurs', [JiramaController::class, 'compteurs']);
         $router->get('/facturation', [JiramaController::class, 'facturation']);
         $router->get('/mobile', [JiramaController::class, 'mobile']);
-        $router->get('/utilisateurs', [JiramaController::class, 'utilisateurs']);
+        $router->get('/utilisateurs', [ClientController::class, 'index']);
     }, [JiramaCspMiddleware::class]);
 
     ///Ito mo ilay any FlightPHP donc tsy izao no nanao anle izy

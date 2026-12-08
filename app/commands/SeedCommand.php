@@ -86,6 +86,22 @@ class SeedCommand extends AbstractBaseCommand
         );
         $db->exec('CREATE INDEX IF NOT EXISTS idx_users_role ON users(role)');
         $db->exec(
+            'CREATE TABLE IF NOT EXISTS client (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id_user INTEGER NOT NULL,
+                nom TEXT NOT NULL,
+                prenom TEXT NOT NULL,
+                adresse TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                telephone TEXT NOT NULL UNIQUE,
+                created_at TEXT NOT NULL DEFAULT
+                    (strftime(\'%Y-%m-%d %H:%M:%S\', \'now\', \'localtime\')),
+                updated_at TEXT NOT NULL DEFAULT
+                    (strftime(\'%Y-%m-%d %H:%M:%S\', \'now\', \'localtime\')),
+                FOREIGN KEY (id_user) REFERENCES users(id)
+            )'
+        );
+        $db->exec(
             'CREATE TABLE IF NOT EXISTS compteur (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 user_id INTEGER NOT NULL,
@@ -119,6 +135,12 @@ class SeedCommand extends AbstractBaseCommand
                  VALUES (?, ?, 'user', 0)"
             );
             $userInsert->execute(['demo@jirama.test', $passwordHash]);
+
+            $clientInsert = $db->prepare(
+                'INSERT OR IGNORE INTO client (nom, prenom, adresse, email, telephone)
+                 VALUES (?, ?, ?, ?, ?)'
+            );
+            $clientInsert->execute(['Rakoto', 'Hery', 'Analakely', 'client@jirama.test', '0340000000']);
 
             $userId = $db->fetchField(
                 'SELECT id FROM users WHERE email = ?',

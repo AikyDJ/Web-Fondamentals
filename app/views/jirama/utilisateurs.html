@@ -34,7 +34,15 @@
         <div role="alert" data-component-id="alert-info" data-component-type="alert" data-component-variant="info" class="flex items-center justify-between gap-gutter-md bg-light-secondary-container border border-light-outline-variant rounded-md px-gutter-md py-gutter-sm text-light-on-secondary-container">
           <div class="flex items-center gap-gutter-sm">
             <span class="material-symbols-outlined text-light-primary text-[20px]" aria-hidden="true">verified_user</span>
-            <span class="font-body text-body-md" data-design-text-token="body-md">Droits multi-utilisateurs synchronisés : 4 comptes actifs (Administrateur, Releveur, Caissière, Abonné).</span>
+            <span class="font-body text-body-md" data-design-text-token="body-md">
+              {% set _clients = clients|default([]) %}
+              {% set _clients_error = clients_error|default(null) %}
+              {% if _clients_error %}
+                Impossible de charger la liste des utilisateurs : {{ _clients_error }}
+              {% else %}
+                Droits multi-utilisateurs synchronisés : {{ _clients|length }} compte{{ _clients|length > 1 ? 's' : '' }} affiché{{ _clients|length > 1 ? 's' : '' }}.
+              {% endif %}
+            </span>
           </div>
           <button type="button" aria-label="Fermer la notification" class="text-light-on-surface-variant hover:text-light-on-surface p-gutter-xs rounded">
             <span class="material-symbols-outlined text-[18px]">close</span>
@@ -47,7 +55,7 @@
           <section class="lg:col-span-7 flex flex-col gap-gutter-md">
             <div class="flex items-center justify-between">
               <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Annuaire des utilisateurs</h2>
-              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Table Utilisateur · 4 profils</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Table Utilisateur · {{ _clients|length }} profil{{ _clients|length > 1 ? 's' : '' }}</span>
             </div>
 
             <div data-component-id="table-selectable" data-component-type="table" data-component-variant="selectable" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden w-full">
@@ -63,30 +71,28 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-light-outline-variant">
-                  <tr aria-selected="true" class="bg-light-secondary-container">
-                    <td class="px-gutter-md py-gutter-md"><input type="checkbox" checked aria-label="Sélectionner Miora" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary"></td>
-                    <td class="px-gutter-md py-gutter-md font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">Andrianantenaina Miora</span></td>
-                    <td class="px-gutter-md py-gutter-md font-label text-label-sm text-light-primary"><span data-design-text-token="label-sm">Administratrice</span></td>
-                    <td class="px-gutter-md py-gutter-md font-body text-body-sm text-light-on-surface-variant"><span data-design-text-token="body-sm">Siège Analakely</span></td>
+                  {% for client in _clients %}
+                  <tr class="{{ loop.first ? 'bg-light-secondary-container' : '' }}" {{ loop.first ? 'aria-selected="true"' : '' }}>
+                    <td class="px-gutter-md py-gutter-md">
+                      <input type="checkbox" {{ loop.first ? 'checked' : '' }} aria-label="Sélectionner {{ client.prenom|default('') }} {{ client.nom|default('') }}" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                    </td>
+                    <td class="px-gutter-md py-gutter-md font-body text-body-md text-light-on-surface">
+                      <span data-design-text-token="body-md">{{ client.nom|default('') }} {{ client.prenom|default('') }}</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md font-label text-label-sm {{ loop.first ? 'text-light-primary' : 'text-light-on-surface' }}">
+                      <span data-design-text-token="label-sm">{{ client.role|default('Client / Abonné') }}</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md font-body text-body-sm text-light-on-surface-variant">
+                      <span data-design-text-token="body-sm">{{ client.adresse|default('—') }}</span>
+                    </td>
                   </tr>
+                  {% else %}
                   <tr>
-                    <td class="px-gutter-md py-gutter-md"><input type="checkbox" aria-label="Sélectionner Tiana" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary"></td>
-                    <td class="px-gutter-md py-gutter-md font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">Randrianasolo Tiana</span></td>
-                    <td class="px-gutter-md py-gutter-md font-label text-label-sm text-light-on-surface"><span data-design-text-token="label-sm">Agent Releveur</span></td>
-                    <td class="px-gutter-md py-gutter-md font-body text-body-sm text-light-on-surface-variant"><span data-design-text-token="body-sm">Ivandry & Ambohijatovo</span></td>
+                    <td colspan="4" class="px-gutter-md py-gutter-lg font-body text-body-md text-light-on-surface-variant text-center">
+                      <span data-design-text-token="body-md">Aucun utilisateur trouvé.</span>
+                    </td>
                   </tr>
-                  <tr>
-                    <td class="px-gutter-md py-gutter-md"><input type="checkbox" aria-label="Sélectionner Fanja" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary"></td>
-                    <td class="px-gutter-md py-gutter-md font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">Rasoamanarivo Fanja</span></td>
-                    <td class="px-gutter-md py-gutter-md font-label text-label-sm text-light-on-surface"><span data-design-text-token="label-sm">Caissière</span></td>
-                    <td class="px-gutter-md py-gutter-md font-body text-body-sm text-light-on-surface-variant"><span data-design-text-token="body-sm">Guichet & Mobile Money</span></td>
-                  </tr>
-                  <tr>
-                    <td class="px-gutter-md py-gutter-md"><input type="checkbox" aria-label="Sélectionner Hery" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary"></td>
-                    <td class="px-gutter-md py-gutter-md font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">Rakotoarisoa Hery</span></td>
-                    <td class="px-gutter-md py-gutter-md font-label text-label-sm text-light-on-surface-variant"><span data-design-text-token="label-sm">Abonné</span></td>
-                    <td class="px-gutter-md py-gutter-md font-body text-body-sm text-light-on-surface-variant"><span data-design-text-token="body-sm">Analakely · CPT-ANT-0482</span></td>
-                  </tr>
+                  {% endfor %}
                 </tbody>
               </table>
             </div>
