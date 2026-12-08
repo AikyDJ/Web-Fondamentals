@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     email TEXT NOT NULL UNIQUE COLLATE NOCASE,
     password_hash TEXT NOT NULL,
-    role TEXT NOT NULL DEFAULT 'etudiant' CHECK (role IN ('admin', 'user', 'gestionnaire')),
+    role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('admin', 'user', 'gestionnaire')),
     is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
 
     -- Sécurité connexion & anti-brute-force (Besoin 1)
@@ -24,16 +24,21 @@ CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
 CREATE TABLE IF NOT EXISTS compteur(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
-    num_serie INTEGER NOT NULL
-
+    num_serie INTEGER NOT NULL UNIQUE,
+    FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
+CREATE TABLE IF NOT EXISTS consommation(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    valeur_kwh REAL NOT NULL
+);
 
-CREATE TABLE IF NOT EXISTS releve consomation(
+CREATE TABLE IF NOT EXISTS releve_consommation(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     compteur_id INTEGER NOT NULL,
-    consomation_id INTEGER NOT NULL,
-    date_relever DATE NOT NULL,
+    consommation_id INTEGER NOT NULL,
+    date_releve DATE NOT NULL,
     FOREIGN KEY (compteur_id) REFERENCES compteur(id),
-    FOREIGN KEY (consomation_id) REFERENCES consomation(id)
+    FOREIGN KEY (consommation_id) REFERENCES consommation(id),
+    UNIQUE (compteur_id, date_releve)
 );
