@@ -16,6 +16,8 @@
 
 use App\Utils\Config;
 use App\Utils\DatabaseFactory;
+use App\service\Auth\Auth;
+use App\repository\UserRepository;
 use Dice\Dice;
 use flight\database\SimplePdo;
 use flight\debug\tracy\TracyExtensionLoader;
@@ -113,6 +115,8 @@ if ($savePath !== null && $savePath !== '') {
 if (PHP_SAPI === 'cli') {
     $sessionOptions['start_session'] = false;
 }
+// Cookie de session : HttpOnly est déjà posé par la lib ; SameSite=Lax comme dans le snippet.
+ini_set('session.cookie_samesite', 'Lax');
 $session = new Session($sessionOptions);
 
 // ---------------------------------------------------------------------------
@@ -130,6 +134,7 @@ $substitutions = [
 
 if ($db instanceof SimplePdo) {
     $substitutions[SimplePdo::class] = $db;
+    $substitutions[PDO::class] = $db;
 }
 
 $container = $container->addRule('*', [
@@ -142,6 +147,9 @@ $container = $container->addRule(Environment::class, ['shared' => true]);
 $container = $container->addRule(Session::class, ['shared' => true]);
 if ($db instanceof SimplePdo) {
     $container = $container->addRule(SimplePdo::class, ['shared' => true]);
+    $container = $container->addRule(PDO::class, ['shared' => true]);
+    $container = $container->addRule(UserRepository::class, ['shared' => true]);
+    $container = $container->addRule(Auth::class, ['shared' => true]);
 }
 
 $app->registerContainerHandler(function ($class, $params) use ($container) {

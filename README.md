@@ -1,4 +1,4 @@
-# Application des fondamentaux du WEB
+# Application de gestion relever Eau et Electriciter
 ## Quick start
 ```bash
 composer start
