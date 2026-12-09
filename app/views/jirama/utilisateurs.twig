@@ -57,9 +57,7 @@
               <table class="w-full text-left border-collapse">
                 <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
                   <tr>
-                    <th scope="col" class="px-gutter-md py-gutter-sm w-10">
-                      <input type="checkbox" aria-label="Tout sélectionner" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
-                    </th>
+
                     <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface-variant"><span data-design-text-token="label-lg">Nom complet</span></th>
                     <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface-variant"><span data-design-text-token="label-lg">Rôle</span></th>
                     <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface-variant"><span data-design-text-token="label-lg">Secteur</span></th>
@@ -69,9 +67,7 @@
                 <tbody class="divide-y divide-light-outline-variant">
                   {% for client in clients|default([]) %}
                   <tr class="{{ loop.first ? 'bg-light-secondary-container' : '' }}" {{ loop.first ? 'aria-selected="true"' : '' }}>
-                    <td class="px-gutter-md py-gutter-md">
-                      <input type="checkbox" {{ loop.first ? 'checked' : '' }} aria-label="Sélectionner {{ client.prenom|default('') }} {{ client.nom|default('') }}" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
-                    </td>
+
                     <td class="px-gutter-md py-gutter-md font-body text-body-md text-light-on-surface">
                       <span data-design-text-token="body-md">{{ client.nom|default('') }} {{ client.prenom|default('') }}</span>
                     </td>
@@ -85,6 +81,17 @@
                       <a href="{{ base_url }}utilisateurs/{{ client.id|default('') }}" class="inline-flex items-center gap-gutter-xs rounded  px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change" aria-label="Voir le profil de {{ client.prenom|default('') }} {{ client.nom|default('') }}">
                         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
                       </a>
+                      {# edit bt#}
+                      <a href="{{ base_url }}utilisateurs/{{ client.id|default('') }}/edit" class="inline-flex items-center gap-gutter-xs rounded  px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change" aria-label="Modifier le profil de {{ client.prenom|default('') }} {{ client.nom|default('') }}">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                      </a>
+                      {# delete bt#}
+                      <form action="{{ base_url }}utilisateurs/{{ client.id|default('') }}/delete" method="post" class="inline">
+                        <button type="submit" class="inline-flex items-center gap-gutter-xs rounded  px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change" aria-label="Supprimer le profil de {{ client.prenom|default('') }} {{ client.nom|default('') }}">
+                          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                        </button>
+                      </form>
+                    </td>
                   </tr>
                   {% else %}
                   <tr>

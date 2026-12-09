@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Exceptions\ValidationException;
 use App\repository\ClientRepository;
 use PDOException;
 
@@ -13,6 +14,10 @@ use PDOException;
  * This service holds validation and orchestration only. Every SQL query is
  * delegated to {@see ClientRepository}; it does not touch the database directly.
  */
+
+const ERROR_EMAIL_ALREADY_EXISTS = 'Cet e-mail est déjà utilisé.';
+const ERROR_TELEPHONE_ALREADY_EXISTS = 'Ce numéro de téléphone est déjà utilisé.';
+    
 class ClientService
 {
     public function __construct(private ClientRepository $clients)
@@ -40,10 +45,16 @@ class ClientService
     /**
      * Validate and create a client + linked user account.
      *
+     * The repository wraps both inserts in a transaction, so any failure
+     * (including a database constraint) rolls the whole creation back.
+     *
      * @param array<string, mixed> $data
-     * @return array{ok:bool, errors:array<string,string>, values:array<string,string>, id?:int}
+     * @return int The new client id.
+     *
+     * @throws ValidationException When the submitted values are invalid.
+     * @throws PDOException When the database rejects the insert for another reason.
      */
-    public function createClient(array $data): array
+    public function createClient(array $data): int
     {
         $values = [
             'nom_complet' => trim((string) ($data['nom_complet'] ?? '')),
@@ -55,13 +66,13 @@ class ClientService
 
         $errors = $this->validateClient($values);
         if ($errors !== []) {
-            return ['ok' => false, 'errors' => $errors, 'values' => $values];
+            throw new ValidationException($errors);
         }
 
         [$nom, $prenom] = $this->splitNomComplet($values['nom_complet']);
 
         try {
-            $clientId = $this->clients->createWithUser([
+            return $this->clients->createWithUser([
                 'email' => $values['email'],
                 'password_hash' => password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT),
                 'role' => $values['role'],
@@ -72,21 +83,26 @@ class ClientService
             ]);
         } catch (PDOException $e) {
             $message = $e->getMessage();
-            if (stripos($message, 'UNIQUE') !== false && stripos($message, 'email') !== false) {
-                $errors['email'] = 'Cet e-mail est déjà utilisé.';
+            if (stripos($message, 'UNIQUE') !== false) {
+                if (stripos($message, 'email') !== false) {
+                    throw new ValidationException(
+                        ['email' => ERROR_EMAIL_ALREADY_EXISTS],
+                        ERROR_EMAIL_ALREADY_EXISTS,
+                        $e
+                    );
+                }
 
-                return ['ok' => false, 'errors' => $errors, 'values' => $values];
-            }
-            if (stripos($message, 'UNIQUE') !== false && stripos($message, 'telephone') !== false) {
-                $errors['telephone'] = 'Ce numéro de téléphone est déjà utilisé.';
-
-                return ['ok' => false, 'errors' => $errors, 'values' => $values];
+                if (stripos($message, 'telephone') !== false) {
+                    throw new ValidationException(
+                        ['telephone' => ERROR_TELEPHONE_ALREADY_EXISTS],
+                        ERROR_TELEPHONE_ALREADY_EXISTS,
+                        $e
+                    );
+                }
             }
 
             throw $e;
         }
-
-        return ['ok' => true, 'errors' => [], 'values' => $values, 'id' => $clientId];
     }
 
     /**
@@ -106,7 +122,7 @@ class ClientService
         } elseif (filter_var($values['email'], FILTER_VALIDATE_EMAIL) === false) {
             $errors['email'] = 'L\'adresse e-mail est invalide.';
         } elseif ($this->clients->emailExists($values['email'])) {
-            $errors['email'] = 'Cet e-mail est déjà utilisé.';
+            $errors['email'] = ERROR_EMAIL_ALREADY_EXISTS;
         }
 
         $allowedRoles = ['admin', 'user', 'gestionnaire'];
@@ -119,7 +135,7 @@ class ClientService
         if ($values['telephone'] === '') {
             $errors['telephone'] = 'Le téléphone est requis.';
         } elseif ($this->clients->telephoneExists($values['telephone'])) {
-            $errors['telephone'] = 'Ce numéro de téléphone est déjà utilisé.';
+            $errors['telephone'] = ERROR_TELEPHONE_ALREADY_EXISTS;
         }
 
         if ($values['adresse'] === '') {

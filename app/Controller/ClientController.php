@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Exceptions\ValidationException;
 use App\Services\ClientService;
 use flight\Engine;
 use Throwable;
@@ -45,20 +46,17 @@ class ClientController
         ];
 
         try {
-            $result = $this->clientService->createClient($data);
+            $clientId = $this->clientService->createClient($data);
+        } catch (ValidationException $e) {
+            $this->renderIndex([], null, $data, $e->getErrors());
+            return;
         } catch (Throwable $e) {
             $this->renderIndex([], $e->getMessage(), $data, []);
             return;
         }
 
-        if ($result['ok'] !== true) {
-            $this->renderIndex([], null, $result['values'], $result['errors']);
-            return;
-        }
-
-        $id = (int) ($result['id'] ?? 0);
-        if ($id > 0) {
-            $this->app->redirect('/utilisateurs/' . $id);
+        if ($clientId > 0) {
+            $this->app->redirect('/utilisateurs/' . $clientId);
             return;
         }
 
