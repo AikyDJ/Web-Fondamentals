@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Exceptions\ValidationException;
 use App\repository\ClientRepository;
 use PDOException;
+use Throwable;
 
 /**
  * Business rules for clients.
@@ -56,72 +57,119 @@ class ClientService
      */
     public function createClient(array $data): int
     {
-        $values = [
-            'nom_complet' => trim((string) ($data['nom_complet'] ?? '')),
-            'email' => trim((string) ($data['email'] ?? '')),
-            'role' => trim((string) ($data['role'] ?? '')),
-            'telephone' => trim((string) ($data['telephone'] ?? '')),
-            'adresse' => trim((string) ($data['adresse'] ?? '')),
-        ];
+        $values = $this->normalizeClientData($data);
 
         $errors = $this->validateClient($values);
         if ($errors !== []) {
             throw new ValidationException($errors);
         }
 
-        [$nom, $prenom] = $this->splitNomComplet($values['nom_complet']);
-
         try {
             return $this->clients->createWithUser([
                 'email' => $values['email'],
                 'password_hash' => password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT),
                 'role' => $values['role'],
-                'nom' => $nom,
-                'prenom' => $prenom,
+                'nom' => $values['nom'],
+                'prenom' => $values['prenom'],
                 'adresse' => $values['adresse'],
                 'telephone' => $values['telephone'],
             ]);
         } catch (PDOException $e) {
-            $message = $e->getMessage();
-            if (stripos($message, 'UNIQUE') !== false) {
-                if (stripos($message, 'email') !== false) {
-                    throw new ValidationException(
-                        ['email' => ERROR_EMAIL_ALREADY_EXISTS],
-                        ERROR_EMAIL_ALREADY_EXISTS,
-                        $e
-                    );
-                }
-
-                if (stripos($message, 'telephone') !== false) {
-                    throw new ValidationException(
-                        ['telephone' => ERROR_TELEPHONE_ALREADY_EXISTS],
-                        ERROR_TELEPHONE_ALREADY_EXISTS,
-                        $e
-                    );
-                }
-            }
-
-            throw $e;
+            throw $this->databaseException($e);
         }
+    }
+
+    /**
+     * Validate and update a client + linked user account.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @throws ValidationException When the client is missing or the values are invalid.
+     * @throws PDOException When the database rejects the update for another reason.
+     */
+    public function updateClient(int $id, array $data): void
+    {
+        if ($this->clients->findByIdWithUser($id) === null) {
+            throw new ValidationException(['client' => 'Client introuvable.']);
+        }
+
+        $values = $this->normalizeClientData($data);
+
+        $errors = $this->validateClient($values, $id);
+        if ($errors !== []) {
+            throw new ValidationException($errors);
+        }
+
+        try {
+            $this->clients->updateWithUser($id, [
+                'email' => $values['email'],
+                'role' => $values['role'],
+                'nom' => $values['nom'],
+                'prenom' => $values['prenom'],
+                'adresse' => $values['adresse'],
+                'telephone' => $values['telephone'],
+            ]);
+        } catch (PDOException $e) {
+            throw $this->databaseException($e);
+        }
+    }
+
+    /**
+     * Delete a client and its linked user account.
+     *
+     * @throws ValidationException When the client does not exist.
+     * @throws PDOException When the database rejects the deletion.
+     */
+    public function deleteClient(int $id): void
+    {
+        if ($this->clients->findByIdWithUser($id) === null) {
+            throw new ValidationException(['client' => 'Client introuvable.']);
+        }
+
+        try {
+            $this->clients->deleteWithUser($id);
+        } catch (PDOException $e) {
+            throw $this->databaseException($e);
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     * @return array<string, string>
+     */
+    private function normalizeClientData(array $data): array
+    {
+        return [
+            'nom' => trim((string) ($data['nom'] ?? '')),
+            'prenom' => trim((string) ($data['prenom'] ?? '')),
+            'email' => trim((string) ($data['email'] ?? '')),
+            'role' => trim((string) ($data['role'] ?? '')),
+            'telephone' => trim((string) ($data['telephone'] ?? '')),
+            'adresse' => trim((string) ($data['adresse'] ?? '')),
+        ];
     }
 
     /**
      * @param array<string, string> $values
      * @return array<string, string>
      */
-    private function validateClient(array $values): array
+    private function validateClient(array $values, ?int $clientId = null): array
     {
         $errors = [];
 
-        if ($values['nom_complet'] === '') {
-            $errors['nom_complet'] = 'Le nom complet est requis.';
+        if ($values['nom'] === '') {
+            $errors['nom'] = 'Le nom est requis.';
+        }
+
+        if ($values['prenom'] === '') {
+            $errors['prenom'] = 'Le prénom est requis.';
         }
 
         if ($values['email'] === '') {
             $errors['email'] = 'L\'adresse e-mail est requise.';
         } elseif (filter_var($values['email'], FILTER_VALIDATE_EMAIL) === false) {
             $errors['email'] = 'L\'adresse e-mail est invalide.';
-        } elseif ($this->clients->emailExists($values['email'])) {
+        } elseif ($this->clients->emailExists($values['email'], $clientId)) {
             $errors['email'] = ERROR_EMAIL_ALREADY_EXISTS;
         }
 
@@ -134,7 +182,7 @@ class ClientService
 
         if ($values['telephone'] === '') {
             $errors['telephone'] = 'Le téléphone est requis.';
-        } elseif ($this->clients->telephoneExists($values['telephone'])) {
+        } elseif ($this->clients->telephoneExists($values['telephone'], $clientId)) {
             $errors['telephone'] = ERROR_TELEPHONE_ALREADY_EXISTS;
         }
 
@@ -146,17 +194,33 @@ class ClientService
     }
 
     /**
-     * @return array{0:string,1:string}
+     * Convert unique-constraint failures into field-level validation errors.
+     * Anything else is returned unchanged.
      */
-    private function splitNomComplet(string $nomComplet): array
+    private function databaseException(PDOException $e): Throwable
     {
-        $parts = preg_split('/\s+/', trim($nomComplet)) ?: [];
-        if (count($parts) <= 1) {
-            return [$nomComplet, '-'];
+        $message = $e->getMessage();
+        $isDuplicate = stripos($message, 'UNIQUE') !== false
+            || stripos($message, 'duplicate') !== false;
+
+        if ($isDuplicate) {
+            if (stripos($message, 'email') !== false) {
+                return new ValidationException(
+                    ['email' => ERROR_EMAIL_ALREADY_EXISTS],
+                    ERROR_EMAIL_ALREADY_EXISTS,
+                    $e
+                );
+            }
+
+            if (stripos($message, 'telephone') !== false) {
+                return new ValidationException(
+                    ['telephone' => ERROR_TELEPHONE_ALREADY_EXISTS],
+                    ERROR_TELEPHONE_ALREADY_EXISTS,
+                    $e
+                );
+            }
         }
 
-        $nom = array_shift($parts);
-
-        return [$nom ?? $nomComplet, implode(' ', $parts)];
+        return $e;
     }
 }

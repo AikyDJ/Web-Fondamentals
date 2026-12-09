@@ -45,8 +45,9 @@ final class ClientRepository
         $stmt->execute();
 
         /** @var array<int, array<string, mixed>> $rows */
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+        return $rows;
     }
 
     /**
@@ -83,18 +84,34 @@ final class ClientRepository
         return $row === false ? null : $row;
     }
 
-    public function emailExists(string $email): bool
+    public function emailExists(string $email, ?int $exceptClientId = null): bool
     {
-        $stmt = $this->pdo->prepare('SELECT id FROM client WHERE email = :email LIMIT 1');
-        $stmt->execute(['email' => $email]);
+        $query = 'SELECT id FROM client WHERE email = :email';
+        $params = ['email' => $email];
+        if ($exceptClientId !== null) {
+            $query .= ' AND id <> :id';
+            $params['id'] = $exceptClientId;
+        }
+        $query .= ' LIMIT 1';
+
+        $stmt = $this->pdo->prepare($query);
+        $stmt->execute($params);
 
         return $stmt->fetch(PDO::FETCH_ASSOC) !== false;
     }
 
-    public function telephoneExists(string $telephone): bool
+    public function telephoneExists(string $telephone, ?int $exceptClientId = null): bool
     {
-        $stmt = $this->pdo->prepare('SELECT id FROM client WHERE telephone = :telephone LIMIT 1');
-        $stmt->execute(['telephone' => $telephone]);
+        $query = 'SELECT id FROM client WHERE telephone = :telephone';
+        $params = ['telephone' => $telephone];
+        if ($exceptClientId !== null) {
+            $query .= ' AND id <> :id';
+            $params['id'] = $exceptClientId;
+        }
+        $query .= ' LIMIT 1';
+
+        $stmt = $this->pdo->prepare($query);
+        $stmt->execute($params);
 
         return $stmt->fetch(PDO::FETCH_ASSOC) !== false;
     }
@@ -158,5 +175,107 @@ final class ClientRepository
 
             throw $e;
         }
+    }
+
+    /**
+     * Update the client row and its linked user account atomically.
+     *
+     * @param array{
+     *     email:string,
+     *     role:string,
+     *     nom:string,
+     *     prenom:string,
+     *     adresse:string,
+     *     telephone:string
+     * } $data
+     *
+     * @throws Throwable when the transaction fails (rolled back first)
+     */
+    public function updateWithUser(int $clientId, array $data): void
+    {
+        $this->pdo->beginTransaction();
+
+        try {
+            $userId = $this->findUserIdByClientId($clientId);
+
+            $userStmt = $this->pdo->prepare(
+                'UPDATE users
+                 SET email = :email, role = :role, updated_at = CURRENT_TIMESTAMP
+                 WHERE id = :id'
+            );
+            $userStmt->execute([
+                ':email' => $data['email'],
+                ':role' => $data['role'],
+                ':id' => $userId,
+            ]);
+
+            $clientStmt = $this->pdo->prepare(
+                'UPDATE client
+                 SET nom = :nom, prenom = :prenom, adresse = :adresse,
+                     email = :email, telephone = :telephone,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE id = :id'
+            );
+            $clientStmt->execute([
+                ':nom' => $data['nom'],
+                ':prenom' => $data['prenom'],
+                ':adresse' => $data['adresse'],
+                ':email' => $data['email'],
+                ':telephone' => $data['telephone'],
+                ':id' => $clientId,
+            ]);
+
+            $this->pdo->commit();
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Delete the client row and its linked user account atomically.
+     *
+     * @throws Throwable when the transaction fails (rolled back first)
+     */
+    public function deleteWithUser(int $clientId): void
+    {
+        $this->pdo->beginTransaction();
+
+        try {
+            $userId = $this->findUserIdByClientId($clientId);
+
+            $clientStmt = $this->pdo->prepare('DELETE FROM client WHERE id = :id');
+            $clientStmt->execute([':id' => $clientId]);
+
+            $userStmt = $this->pdo->prepare('DELETE FROM users WHERE id = :id');
+            $userStmt->execute([':id' => $userId]);
+
+            $this->pdo->commit();
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+
+            throw $e;
+        }
+    }
+
+    /**
+     * @throws RuntimeException when the client does not exist.
+     */
+    private function findUserIdByClientId(int $clientId): int
+    {
+        $stmt = $this->pdo->prepare('SELECT id_user FROM client WHERE id = :id LIMIT 1');
+        $stmt->execute([':id' => $clientId]);
+        $userId = $stmt->fetchColumn();
+
+        if ($userId === false) {
+            throw new RuntimeException('Client introuvable.');
+        }
+
+        return (int) $userId;
     }
 }

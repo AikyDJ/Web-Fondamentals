@@ -36,14 +36,7 @@ class ClientController
 
     public function store(): void
     {
-        $request = $this->app->request();
-        $data = [
-            'nom_complet' => $request->data->nom_complet ?? '',
-            'email' => $request->data->email ?? '',
-            'role' => $request->data->role ?? '',
-            'telephone' => $request->data->telephone ?? '',
-            'adresse' => $request->data->adresse ?? '',
-        ];
+        $data = $this->formDataFromRequest();
 
         try {
             $clientId = $this->clientService->createClient($data);
@@ -83,6 +76,102 @@ class ClientController
             'sidebar_user' => null,
             'client' => $client,
             'clients_error' => $error,
+        ]);
+    }
+
+    public function edit(string $id): void
+    {
+        $this->renderEdit((int) $id);
+    }
+
+    public function update(string $id): void
+    {
+        $clientId = (int) $id;
+        $data = $this->formDataFromRequest();
+
+        try {
+            $this->clientService->updateClient($clientId, $data);
+        } catch (ValidationException $e) {
+            $this->renderEdit($clientId, $data, $e->getErrors());
+            return;
+        } catch (Throwable $e) {
+            $this->renderEdit($clientId, $data, [], $e->getMessage());
+            return;
+        }
+
+        $this->app->redirect('/utilisateurs/' . $clientId);
+    }
+
+    public function destroy(string $id): void
+    {
+        $clientId = (int) $id;
+
+        try {
+            $this->clientService->deleteClient($clientId);
+        } catch (ValidationException $e) {
+            $this->renderIndex([], implode(' ', $e->getErrors()));
+            return;
+        } catch (Throwable $e) {
+            $this->renderIndex([], $e->getMessage());
+            return;
+        }
+
+        $this->app->redirect('/utilisateurs');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function formDataFromRequest(): array
+    {
+        $request = $this->app->request();
+
+        return [
+            'nom' => (string) ($request->data->nom ?? ''),
+            'prenom' => (string) ($request->data->prenom ?? ''),
+            'email' => (string) ($request->data->email ?? ''),
+            'role' => (string) ($request->data->role ?? ''),
+            'telephone' => (string) ($request->data->telephone ?? ''),
+            'adresse' => (string) ($request->data->adresse ?? ''),
+        ];
+    }
+
+    /**
+     * @param array<string, string> $formValues
+     * @param array<string, string> $formErrors
+     */
+    private function renderEdit(int $clientId, array $formValues = [], array $formErrors = [], ?string $error = null): void
+    {
+        $client = null;
+        try {
+            $client = $this->clientService->getClientById($clientId);
+        } catch (Throwable $e) {
+            $error = $error ?? $e->getMessage();
+        }
+
+        if ($client === null && $error === null) {
+            $error = "Client introuvable (ID {$clientId}).";
+        }
+
+        if ($formValues === [] && $client !== null) {
+            $formValues = [
+                'nom' => (string) ($client['nom'] ?? ''),
+                'prenom' => (string) ($client['prenom'] ?? ''),
+                'email' => (string) ($client['email'] ?? ''),
+                'role' => (string) ($client['role'] ?? ''),
+                'telephone' => (string) ($client['telephone'] ?? ''),
+                'adresse' => (string) ($client['adresse'] ?? ''),
+            ];
+        }
+
+        $this->app->render('jirama/utilisateur/edit', [
+            'sidebar_active' => 'utilisateurs',
+            'sidebar_user' => null,
+            'client' => $client,
+            'client_id' => $clientId,
+            'clients_error' => $error,
+            'form_values' => $formValues,
+            'form_errors' => $formErrors,
         ]);
     }
 
