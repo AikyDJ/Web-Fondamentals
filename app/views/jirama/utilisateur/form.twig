@@ -1,6 +1,6 @@
 <section class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md" aria-label="Formulaire utilisateur">
     <header class="pb-gutter-sm border-b border-light-outline-variant">
-        <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Créer ou modifier un utilisateur</h2>
+        <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">{{ form_title|default('Créer ou modifier un utilisateur') }}</h2>
         <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Table Utilisateur · Permissions et accès</p>
     </header>
 
@@ -10,14 +10,23 @@
         </div>
     {% endif %}
 
-    <form class="flex flex-col gap-gutter-md" action="{{ base_url }}utilisateurs" method="post">
-        <label class="flex flex-col gap-gutter-xs w-full">
-            <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Nom complet</span>
-            <input type="text" name="nom_complet" value="{{ form_values.nom_complet|default('') }}" placeholder="Nom et prénoms" class="w-full rounded bg-light-surface-container-lowest border {{ form_errors.nom_complet is defined ? 'border-light-error' : 'border-light-outline-variant' }} px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
-            {% if form_errors.nom_complet is defined %}
-                <span class="font-body text-body-sm text-light-error">{{ form_errors.nom_complet }}</span>
-            {% endif %}
-        </label>
+    <form class="flex flex-col gap-gutter-md" action="{{ form_action|default(base_url ~ 'utilisateurs') }}" method="post">
+        <div class="grid grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Nom</span>
+                <input type="text" name="nom" value="{{ form_values.nom|default('') }}" placeholder="Nom" class="w-full rounded bg-light-surface-container-lowest border {{ form_errors.nom is defined ? 'border-light-error' : 'border-light-outline-variant' }} px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                {% if form_errors.nom is defined %}
+                    <span class="font-body text-body-sm text-light-error">{{ form_errors.nom }}</span>
+                {% endif %}
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Prénoms</span>
+                <input type="text" name="prenom" value="{{ form_values.prenom|default('') }}" placeholder="Prénoms" class="w-full rounded bg-light-surface-container-lowest border {{ form_errors.prenom is defined ? 'border-light-error' : 'border-light-outline-variant' }} px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                {% if form_errors.prenom is defined %}
+                    <span class="font-body text-body-sm text-light-error">{{ form_errors.prenom }}</span>
+                {% endif %}
+            </label>
+        </div>
 
         <label class="flex flex-col gap-gutter-xs w-full">
             <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Adresse e-mail</span>
@@ -59,7 +68,7 @@
 
         <div class="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
             <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center rounded bg-light-primary text-light-on-primary px-gutter-md py-gutter-sm font-label text-label-lg hover:bg-light-primary-container">
-                <span data-design-text-token="label-lg">Créer l'utilisateur</span>
+                <span data-design-text-token="label-lg">{{ form_submit_label|default("Créer l'utilisateur") }}</span>
             </button>
         </div>
     </form>

@@ -66,12 +66,12 @@
                 </thead>
                 <tbody class="divide-y divide-light-outline-variant">
                   {% for client in clients|default([]) %}
-                  <tr class="{{ loop.first ? 'bg-light-secondary-container' : '' }}" {{ loop.first ? 'aria-selected="true"' : '' }}>
+                  <tr>
 
                     <td class="px-gutter-md py-gutter-md font-body text-body-md text-light-on-surface">
                       <span data-design-text-token="body-md">{{ client.nom|default('') }} {{ client.prenom|default('') }}</span>
                     </td>
-                    <td class="px-gutter-md py-gutter-md font-label text-label-sm {{ loop.first ? 'text-light-primary' : 'text-light-on-surface' }}">
+                    <td class="px-gutter-md py-gutter-md font-label text-label-sm text-light-on-surface">
                       <span data-design-text-token="label-sm">{{ client.role|default('Client / Abonné') }}</span>
                     </td>
                     <td class="px-gutter-md py-gutter-md font-body text-body-sm text-light-on-surface-variant">
@@ -86,7 +86,7 @@
                         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
                       </a>
                       {# delete bt#}
-                      <form action="{{ base_url }}utilisateurs/{{ client.id|default('') }}/delete" method="post" class="inline">
+                      <form action="{{ base_url }}utilisateurs/{{ client.id|default('') }}/delete" method="post" class="inline" data-confirm="Voulez-vous vraiment supprimer {{ client.prenom|default('') }} {{ client.nom|default('') }} ? Cette action est irréversible.">
                         <button type="submit" class="inline-flex items-center gap-gutter-xs rounded  px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change" aria-label="Supprimer le profil de {{ client.prenom|default('') }} {{ client.nom|default('') }}">
                           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
                         </button>
