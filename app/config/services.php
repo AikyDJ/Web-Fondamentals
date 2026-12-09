@@ -17,6 +17,7 @@
 use App\Utils\Config;
 use App\Utils\DatabaseFactory;
 use App\service\Auth\Auth;
+use App\repository\ClientRepository;
 use App\repository\UserRepository;
 use Dice\Dice;
 use flight\database\SimplePdo;
@@ -149,6 +150,7 @@ if ($db instanceof SimplePdo) {
     $container = $container->addRule(SimplePdo::class, ['shared' => true]);
     $container = $container->addRule(PDO::class, ['shared' => true]);
     $container = $container->addRule(UserRepository::class, ['shared' => true]);
+    $container = $container->addRule(ClientRepository::class, ['shared' => true]);
     $container = $container->addRule(Auth::class, ['shared' => true]);
 }
 

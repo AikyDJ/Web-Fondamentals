@@ -1,0 +1,79 @@
+<section class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md" aria-label="Formulaire utilisateur">
+    <header class="pb-gutter-sm border-b border-light-outline-variant">
+        <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Créer ou modifier un utilisateur</h2>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Table Utilisateur · Permissions et accès</p>
+    </header>
+
+    {% if form_errors is defined and form_errors is not empty %}
+    <div role="alert" class="rounded-md border border-light-error bg-light-error-container px-gutter-md py-gutter-sm text-light-on-error-container">
+        <p class="font-label text-label-lg" data-design-text-token="label-lg">Veuillez corriger les champs du formulaire.</p>
+    </div>
+    {% endif %}
+
+    <form class="flex flex-col gap-gutter-md" action="{{ base_url }}utilisateurs" method="post">
+        <label class="flex flex-col gap-gutter-xs w-full">
+            <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Nom et prénoms</span>
+            <input type="text" name="nom_complet" value="{{ form_values.nom_complet|default('') }}" placeholder="Nom et prénoms" class="w-full rounded bg-light-surface-container-lowest border {{ form_errors.nom_complet is defined ? 'border-light-error' : 'border-light-outline-variant' }} px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            {% if form_errors.nom_complet is defined %}
+            <span class="font-body text-body-sm text-light-error">{{ form_errors.nom_complet }}</span>
+            {% endif %}
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs w-full">
+            <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Adresse e-mail</span>
+            <input type="email" name="email" value="{{ form_values.email|default('') }}" placeholder="nom@entreprise.mg" class="w-full rounded bg-light-surface-container-lowest border {{ form_errors.email is defined ? 'border-light-error' : 'border-light-outline-variant' }} px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            {% if form_errors.email is defined %}
+            <span class="font-body text-body-sm text-light-error">{{ form_errors.email }}</span>
+            {% endif %}
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs w-full">
+            <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Adresse</span>
+            <input type="text" name="adresse" value="{{ form_values.adresse|default('') }}" placeholder="Adresse du client" class="w-full rounded bg-light-surface-container-lowest border {{ form_errors.adresse is defined ? 'border-light-error' : 'border-light-outline-variant' }} px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            {% if form_errors.adresse is defined %}
+            <span class="font-body text-body-sm text-light-error">{{ form_errors.adresse }}</span>
+            {% endif %}
+        </label>
+
+        <div class="grid grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Rôle attribué</span>
+                <select name="role" class="w-full rounded bg-light-surface-container-lowest border {{ form_errors.role is defined ? 'border-light-error' : 'border-light-outline-variant' }} px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                    <option value="">Sélectionner un rôle</option>
+                    <option value="user" {{ form_values.role|default('') == 'user' ? 'selected' : '' }}>Client / Abonné</option>
+                    <option value="gestionnaire" {{ form_values.role|default('') == 'gestionnaire' ? 'selected' : '' }}>Gestionnaire</option>
+                    <option value="admin" {{ form_values.role|default('') == 'admin' ? 'selected' : '' }}>Administrateur</option>
+                </select>
+                {% if form_errors.role is defined %}
+                <span class="font-body text-body-sm text-light-error">{{ form_errors.role }}</span>
+                {% endif %}
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Téléphone</span>
+                <input type="tel" name="telephone" value="{{ form_values.telephone|default('') }}" placeholder="034 XX XXX XX" class="w-full rounded bg-light-surface-container-lowest border {{ form_errors.telephone is defined ? 'border-light-error' : 'border-light-outline-variant' }} px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                {% if form_errors.telephone is defined %}
+                <span class="font-body text-body-sm text-light-error">{{ form_errors.telephone }}</span>
+                {% endif %}
+            </label>
+        </div>
+
+        <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Permissions actives</span>
+            <label class="inline-flex items-center gap-gutter-sm">
+                <input type="checkbox" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Saisir les relevés et consulter les compteurs</span>
+            </label>
+            <label class="inline-flex items-center gap-gutter-sm">
+                <input type="checkbox" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Encaisser les paiements en Ariary (Ar)</span>
+            </label>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Les permissions détaillées seront liées au rôle sélectionné.</p>
+        </div>
+
+        <div class="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center rounded bg-light-primary text-light-on-primary px-gutter-md py-gutter-sm font-label text-label-lg hover:bg-light-primary-container">
+                <span data-design-text-token="label-lg">Créer l'utilisateur</span>
+            </button>
+        </div>
+    </form>
+</section>
