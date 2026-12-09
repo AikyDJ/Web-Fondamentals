@@ -8,6 +8,7 @@
  * @var \App\Utils\Config $config
  */
 
+use App\Controller\AuthController;
 use App\Controller\HomeController;
 use App\Controller\JiramaController;
 use App\Controller\PostController;
@@ -33,6 +34,9 @@ $router->group('', function (Router $router) use ($config) {
 
     ///Ito mo ilay any FlightPHP donc tsy izao no nanao anle izy
     if (DatabaseFactory::isEnabled($config)) {
+        $router->post('/login', [AuthController::class, 'login']);
+        $router->post('/logout', [AuthController::class, 'logout']);
+
         $router->get('/posts', [PostController::class, 'index']);
         $router->get('/posts/@id:[0-9]+', [PostController::class, 'show']);
 
