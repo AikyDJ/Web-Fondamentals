@@ -30,11 +30,46 @@ class ClientController
 
     public function index(): void
     {
-        $clients = [];
+        $this->renderIndex();
+    }
+
+    public function store(): void
+    {
+        $request = $this->app->request();
+        $data = [
+            'nom_complet' => $request->data->nom_complet ?? '',
+            'email' => $request->data->email ?? '',
+            'role' => $request->data->role ?? '',
+            'telephone' => $request->data->telephone ?? '',
+            'adresse' => $request->data->adresse ?? '',
+        ];
+
+        try {
+            $result = $this->clientService->createClient($data);
+        } catch (Throwable $e) {
+            $this->renderIndex([], $e->getMessage(), $data, []);
+            return;
+        }
+
+        if ($result['ok'] !== true) {
+            $this->renderIndex([], null, $result['values'], $result['errors']);
+            return;
+        }
+
+        $id = (int) ($result['id'] ?? 0);
+        if ($id > 0) {
+            $this->app->redirect('/utilisateurs/' . $id);
+            return;
+        }
+
+        $this->app->redirect('/utilisateurs');
+    }
+
     public function detail(string $id): void
     {
         $client = null;
         $error = null;
+        $clientId = (int) $id;
 
         try {
             $client = $this->clientService->getClientById($clientId);
@@ -52,11 +87,37 @@ class ClientController
             'clients_error' => $error,
         ]);
     }
+
+    /**
+     * @param array<int, array<string, mixed>> $clients
+     * @param array<string, string> $formValues
+     * @param array<string, string> $formErrors
+     */
+    private function renderIndex(array $clients = [], ?string $error = null, array $formValues = [], array $formErrors = []): void
+    {
+        $loadError = $error;
+        if ($clients === [] && $error === null) {
+            try {
+                $clients = $this->clientService->listClients();
+            } catch (Throwable $e) {
+                $loadError = $e->getMessage();
+            }
+        } elseif ($clients === [] && $error !== null) {
+            try {
+                $clients = $this->clientService->listClients();
+            } catch (Throwable $e) {
+                // Keep the original form/db error visible.
+            }
+        }
+
         $this->app->render('jirama/utilisateurs', [
             'sidebar_active' => 'utilisateurs',
             'sidebar_user' => null,
             'clients' => $clients,
-            'clients_error' => $error,
+            'clients_error' => $loadError,
+            'form_values' => $formValues,
+            'form_errors' => $formErrors,
+            'form_success' => null,
         ]);
     }
 }

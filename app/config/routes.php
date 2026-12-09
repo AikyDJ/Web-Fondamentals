@@ -23,7 +23,6 @@ use flight\net\Router;
 $router->group('', function (Router $router) {
     $router->get('/', [JiramaController::class, 'accueil']);
 
-    //Mande ilay Routes rehetra mila alamina fotsiny ny fomba fanaovana any ilay group function fa tsy tadididko 
     //Mande ilay Routes rehetra mila alamina fotsiny ny fomba fanaovana any ilay group function fa tsy tadididko
     //Loatra ny fanaovana any ilay izy
     $router->group('/', function (Router $router) {
