@@ -6,7 +6,7 @@ namespace App\repository;
 use App\Model\ReleveConsommation;
 use PDO;
 
-final  readonly Class ReleveConsommationRepository {
+final  class ReleveConsommationRepository {
 
     public function __construct(private PDO $pdo){
     }

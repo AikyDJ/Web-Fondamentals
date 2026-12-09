@@ -37,11 +37,11 @@ $router->group('', function (Router $router) {
             $router->get('/compteurs', [JiramaController::class, 'compteurs']);
             $router->get('/facturation', [JiramaController::class, 'facturation']);
             $router->get('/mobile', [JiramaController::class, 'mobile']);
-                    // utilisateurs routes
-        $router->group('/utilisateurs', function (Router $router) {
-            $router->get('', [ClientController::class, 'index']);
-            $router->get('/@id:[0-9]+', [ClientController::class, 'detail']);
-        });
+            // utilisateurs routes
+            $router->group('/utilisateurs', function (Router $router) {
+                $router->get('', [ClientController::class, 'index']);
+                $router->get('/@id:[0-9]+', [ClientController::class, 'detail']);
+            });
         }, [AuthMiddleware::class]);
     }, [JiramaCspMiddleware::class]);
 
