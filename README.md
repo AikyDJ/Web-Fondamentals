@@ -10,7 +10,15 @@ Create the Jirama SQLite tables and insert repeatable demo data with:
 php runway seed
 ```
 
-The demo account is inactive and cannot be used to log in. The seeder currently supports SQLite only.
+The seeder creates 3 active test accounts sharing one password:
+
+| E-mail | Rôle |
+|--------|------|
+| `admin@jirama.test` | admin |
+| `gestionnaire@jirama.test` | gestionnaire |
+| `client@jirama.test` | user |
+
+Set `SEED_TEST_PASSWORD` in `.env` before seeding to choose the password. If it is empty, the command generates a random password and prints it once. The seeder currently supports SQLite only.
 
 ## Front-end (pages Rano & Jiro)
 
