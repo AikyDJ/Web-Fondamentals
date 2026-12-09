@@ -44,7 +44,6 @@ final class ClientRepository
         $stmt = $this->pdo->prepare($query);
         $stmt->execute();
 
-        /** @var array<int, array<string, mixed>> $rows */
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     }

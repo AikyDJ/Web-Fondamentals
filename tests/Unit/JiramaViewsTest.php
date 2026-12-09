@@ -22,6 +22,10 @@ class JiramaViewsTest extends TestCase
         return [
             'accueil' => [],
             'connexion' => [],
+            'erreur' => [
+                'titre' => 'Erreur',
+                'message' => 'Message de test.',
+            ],
             'tableau_de_bord' => ['sidebar_active' => 'tableau_de_bord', 'sidebar_user' => null],
             'compteurs' => ['sidebar_active' => 'compteurs', 'sidebar_user' => null],
             'facturation' => ['sidebar_active' => 'facturation', 'sidebar_user' => null],
@@ -69,7 +73,7 @@ class JiramaViewsTest extends TestCase
 
             $this->assertStringContainsString('Navigation principale', $html, $name);
             $this->assertStringContainsString('href="/tableau-de-bord"', $html, $name);
-            $this->assertStringContainsString('href="/connexion"', $html, $name);
+            $this->assertStringContainsString('action="/deconnexion"', $html, $name);
         }
     }
 
@@ -86,7 +90,7 @@ class JiramaViewsTest extends TestCase
         $html = $twig->render('jirama/tableau_de_bord.twig', ['sidebar_active' => 'tableau_de_bord', 'sidebar_user' => null]);
 
         $this->assertStringContainsString('Navigation principale', $html);
-        $this->assertStringNotContainsString('href="/connexion"', $html);
+        $this->assertStringNotContainsString('action="/deconnexion"', $html);
     }
 
     public function testSidebarMarksActiveItem(): void

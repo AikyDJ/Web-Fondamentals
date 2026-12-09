@@ -105,27 +105,6 @@ final class UserRepository {
         ]);
     }
 
-    public function incrementLoginAttempts(int $id): void
-    {
-        $request = $this->pdo->prepare('UPDATE users SET login_attempts = login_attempts + 1 WHERE id = :id');
-        $request->execute(['id' => $id]);
-    }
-
-    public function resetLoginAttempts(int $id): void
-    {
-        $request = $this->pdo->prepare('UPDATE users SET login_attempts = 0 WHERE id = :id');
-        $request->execute(['id' => $id]);
-    }
-
-    public function setLockedUntil(int $id, ?string $lockedUntil): void
-    {
-        $request = $this->pdo->prepare('UPDATE users SET locked_until = :locked_until WHERE id = :id');
-        $request->execute([
-            'id' => $id,
-            'locked_until' => $lockedUntil,
-        ]);
-    }
-
     public function updateLastLoginAt(int $id): void
     {
         $request = $this->pdo->prepare("UPDATE users SET last_login_at = datetime('now', 'localtime') WHERE id = :id");

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Middleware\AuthMiddleware;
+use App\repository\LoginAttemptRepository;
 use App\repository\UserRepository;
 use App\service\Auth\Auth;
 use App\Utils\Config;
@@ -37,7 +38,11 @@ class AuthMiddlewareTest extends TestCase
             'test_mode' => true,
             'start_session' => false,
         ]);
-        $this->auth = new Auth(new UserRepository($db), $this->session);
+        $this->auth = new Auth(
+            new UserRepository($db),
+            new LoginAttemptRepository($db),
+            $this->session
+        );
     }
 
     /**

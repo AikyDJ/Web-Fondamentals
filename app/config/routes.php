@@ -30,6 +30,12 @@ $router->group('', function (Router $router) {
         $router->get('/accueil', [JiramaController::class, 'accueil']);
         $router->get('/connexion', [JiramaController::class, 'connexion']);
 
+        // Authentification (formulaire HTML + API JSON)
+        $router->post('/connexion', [AuthController::class, 'loginForm']);
+        $router->post('/login', [AuthController::class, 'login']);
+        $router->post('/deconnexion', [AuthController::class, 'logoutForm']);
+        $router->post('/logout', [AuthController::class, 'logout']);
+
         // Pages de l'application protégées par l'authentification
         $router->group('', function (Router $router) {
             $router->get('/tableau-de-bord', [JiramaController::class, 'tableauDeBord']);

@@ -20,6 +20,19 @@ use Throwable;
 class SeedCommand extends AbstractBaseCommand
 {
     /**
+     * Comptes de démonstration créés par `php runway seed`.
+     * Le mot de passe est commun et fourni par SEED_TEST_PASSWORD, sinon
+     * généré aléatoirement et affiché une seule fois par la commande.
+     *
+     * @var array<int, array{email: string, role: string}>
+     */
+    private const TEST_USERS = [
+        ['email' => 'admin@jirama.test', 'role' => 'admin'],
+        ['email' => 'gestionnaire@jirama.test', 'role' => 'gestionnaire'],
+        ['email' => 'client@jirama.test', 'role' => 'user'],
+    ];
+
+    /**
      * @param array<string,mixed> $config From .runway-config.json
      */
     public function __construct(array $config)
@@ -57,32 +70,54 @@ class SeedCommand extends AbstractBaseCommand
                 throw new RuntimeException('The Jirama seeder currently supports SQLite only.');
             }
 
-            self::seed($db);
+            $envPassword = getenv('SEED_TEST_PASSWORD');
+            $password = is_string($envPassword) && $envPassword !== '' ? $envPassword : null;
+            $credentials = self::seed($db, $password);
+
             $io->ok('Jirama schema and demo data are ready.', true);
+            $io->info('Comptes de test (mot de passe commun) :', true);
+            foreach ($credentials as $email => $plainPassword) {
+                $io->info(sprintf('  %s / %s', $email, $plainPassword), true);
+            }
         } catch (Throwable $e) {
             $io->error($e->getMessage(), true);
         }
     }
 
-    public static function seed(SimplePdo $db): void
+    /**
+     * Reconstruit le schéma et insère 3 comptes de test actifs.
+     *
+     * @return array<string,string> email => mot de passe en clair (pour affichage CLI)
+     */
+    public static function seed(SimplePdo $db, ?string $password = null): array
     {
         self::resetSchema($db);
 
+        $password = $password ?? bin2hex(random_bytes(12));
+        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+
         $db->beginTransaction();
         try {
-            $passwordHash = password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT);
             $userInsert = $db->prepare(
-                "INSERT INTO users (email, password_hash, role, is_active)
-                 VALUES (?, ?, 'user', 0)"
+                'INSERT INTO users (email, password_hash, role, is_active)
+                 VALUES (?, ?, ?, 1)'
             );
-            $userInsert->execute(['demo@jirama.test', $passwordHash]);
+            $credentials = [];
+            foreach (self::TEST_USERS as $testUser) {
+                $userInsert->execute([
+                    $testUser['email'],
+                    $passwordHash,
+                    $testUser['role'],
+                ]);
+                $credentials[$testUser['email']] = $password;
+            }
 
             $userId = $db->fetchField(
                 'SELECT id FROM users WHERE email = ?',
-                ['demo@jirama.test']
+                ['client@jirama.test']
             );
             if ($userId === false || $userId === null) {
-                throw new RuntimeException('Unable to find the demo user after inserting it.');
+                throw new RuntimeException('Unable to find the demo client user after inserting it.');
             }
 
             $clientInsert = $db->prepare(
@@ -133,6 +168,8 @@ class SeedCommand extends AbstractBaseCommand
             }
             throw $e;
         }
+
+        return $credentials;
     }
 
     /**
@@ -141,6 +178,7 @@ class SeedCommand extends AbstractBaseCommand
     private static function resetSchema(SimplePdo $db): void
     {
         $db->exec('PRAGMA foreign_keys = OFF');
+        $db->exec('DROP TABLE IF EXISTS login_attempt');
         $db->exec('DROP TABLE IF EXISTS releve_consommation');
         $db->exec('DROP TABLE IF EXISTS compteur');
         $db->exec('DROP TABLE IF EXISTS consommation');
@@ -156,8 +194,6 @@ class SeedCommand extends AbstractBaseCommand
                 role TEXT NOT NULL DEFAULT 'user'
                     CHECK (role IN ('admin', 'user', 'gestionnaire')),
                 is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
-                login_attempts INTEGER NOT NULL DEFAULT 0,
-                locked_until TEXT DEFAULT NULL,
                 last_login_at TEXT DEFAULT NULL,
                 created_at TEXT NOT NULL DEFAULT
                     (strftime('%Y-%m-%d %H:%M:%S', 'now', 'localtime')),
@@ -166,6 +202,19 @@ class SeedCommand extends AbstractBaseCommand
             )"
         );
         $db->exec('CREATE INDEX IF NOT EXISTS idx_users_role ON users(role)');
+        $db->exec(
+            "CREATE TABLE login_attempt (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                ip_address TEXT NOT NULL UNIQUE,
+                attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+                last_attempt_at TEXT NOT NULL DEFAULT
+                    (strftime('%Y-%m-%d %H:%M:%S', 'now'))
+            )"
+        );
+        $db->exec(
+            'CREATE INDEX IF NOT EXISTS idx_login_attempt_last_attempt_at
+                ON login_attempt(last_attempt_at)'
+        );
         $db->exec(
             'CREATE TABLE client (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,

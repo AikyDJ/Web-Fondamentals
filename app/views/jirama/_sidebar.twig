@@ -42,9 +42,12 @@
         <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">{{ sidebar_user.role }}</span>
       </div>
     </div>
-    <a href="{{ base_url }}connexion" aria-label="Changer d'utilisateur" class="text-light-on-surface-variant hover:text-light-on-surface p-gutter-xs rounded">
-      <span class="material-symbols-outlined text-[18px]">logout</span>
-    </a>
+    <form method="post" action="{{ base_url }}deconnexion" class="inline-flex">
+      <input type="hidden" name="_csrf" value="{{ csrf_token|default('') }}">
+      <button type="submit" aria-label="Se déconnecter" class="text-light-on-surface-variant hover:text-light-on-surface p-gutter-xs rounded">
+        <span class="material-symbols-outlined text-[18px]">logout</span>
+      </button>
+    </form>
   </div>
   {% endif %}
 </aside>

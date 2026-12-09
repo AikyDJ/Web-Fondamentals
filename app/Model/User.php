@@ -14,8 +14,6 @@ use flight\ActiveRecord;
  * @property string      $password_hash
  * @property string      $role
  * @property int         $is_active
- * @property int         $login_attempts
- * @property string|null $locked_until
  * @property string|null $last_login_at
  * @property string      $created_at
  * @property string      $updated_at
