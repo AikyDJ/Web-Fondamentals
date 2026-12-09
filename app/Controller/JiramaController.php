@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\service\Security\Csrf;
 use flight\Engine;
 
 /**
@@ -25,12 +26,17 @@ class JiramaController
     /** @var Engine */
     private $app;
 
+    /** @var Csrf */
+    private $csrf;
+
     /**
      * @param Engine $app
+     * @param Csrf   $csrf
      */
-    public function __construct(Engine $app)
+    public function __construct(Engine $app, Csrf $csrf)
     {
         $this->app = $app;
+        $this->csrf = $csrf;
     }
 
     public function accueil(): void
@@ -40,7 +46,9 @@ class JiramaController
 
     public function connexion(): void
     {
-        $this->app->render('jirama/connexion');
+        $this->app->render('jirama/connexion', [
+            'csrf_token' => $this->csrf->token(),
+        ]);
     }
 
     public function tableauDeBord(): void
@@ -94,6 +102,7 @@ class JiramaController
         $this->app->render($template, array_merge([
             'sidebar_active' => $active,
             'sidebar_user' => null,
+            'csrf_token' => $this->csrf->token(),
         ], $data));
     }
 }

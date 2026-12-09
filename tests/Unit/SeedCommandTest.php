@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 class SeedCommandTest extends TestCase
 {
-    public function testSeedCreatesSchemaAndDemoDataIdempotently(): void
+    public function testSeedCreatesSchemaAndThreeTestUsersIdempotently(): void
     {
         $db = DatabaseFactory::create(new Config([
             'database' => [
@@ -22,20 +22,35 @@ class SeedCommandTest extends TestCase
         ]));
         $this->assertInstanceOf(SimplePdo::class, $db);
 
-        SeedCommand::seed($db);
-        SeedCommand::seed($db);
+        $credentials = SeedCommand::seed($db, 'Test-Password-2026');
+        SeedCommand::seed($db, 'Test-Password-2026');
 
-        $this->assertSame(1, (int) $db->fetchField('SELECT COUNT(*) FROM users'));
+        $this->assertSame(
+            [
+                'admin@jirama.test',
+                'gestionnaire@jirama.test',
+                'client@jirama.test',
+            ],
+            array_keys($credentials)
+        );
+        $this->assertSame('Test-Password-2026', $credentials['admin@jirama.test']);
+
+        $this->assertSame(3, (int) $db->fetchField('SELECT COUNT(*) FROM users'));
+        $this->assertSame(3, (int) $db->fetchField('SELECT COUNT(*) FROM users WHERE is_active = 1'));
         $this->assertSame(1, (int) $db->fetchField('SELECT COUNT(*) FROM compteur'));
         $this->assertSame(2, (int) $db->fetchField('SELECT COUNT(*) FROM consommation'));
         $this->assertSame(2, (int) $db->fetchField('SELECT COUNT(*) FROM releve_consommation'));
+        $this->assertSame(0, (int) $db->fetchField('SELECT COUNT(*) FROM login_attempt'));
 
-        $user = $db->fetchRow('SELECT email, role, is_active FROM users');
-        $this->assertNotNull($user);
-        $userData = $user->getData();
-        $this->assertSame('demo@jirama.test', $userData['email']);
-        $this->assertSame('user', $userData['role']);
-        $this->assertSame(0, (int) $userData['is_active']);
+        $admin = $db->fetchRow(
+            'SELECT email, password_hash, role, is_active FROM users WHERE email = ?',
+            ['admin@jirama.test']
+        );
+        $this->assertNotNull($admin);
+        $adminData = $admin->getData();
+        $this->assertSame('admin', $adminData['role']);
+        $this->assertSame(1, (int) $adminData['is_active']);
+        $this->assertTrue(password_verify('Test-Password-2026', (string) $adminData['password_hash']));
 
         $firstReading = $db->fetchRow(
             'SELECT c.valeur_kwh
@@ -89,11 +104,14 @@ class SeedCommandTest extends TestCase
             )'
         );
 
-        SeedCommand::seed($db);
-        SeedCommand::seed($db);
+        SeedCommand::seed($db, 'Test-Password-2026');
+        SeedCommand::seed($db, 'Test-Password-2026');
 
-        $this->assertSame(1, (int) $db->fetchField('SELECT COUNT(*) FROM users'));
+        $this->assertSame(3, (int) $db->fetchField('SELECT COUNT(*) FROM users'));
         $this->assertSame(1, (int) $db->fetchField('SELECT COUNT(*) FROM compteur'));
         $this->assertSame(2, (int) $db->fetchField('SELECT COUNT(*) FROM releve_consommation'));
+        $this->assertSame(1, (int) $db->fetchField(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'login_attempt'"
+        ));
     }
 }

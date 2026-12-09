@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Exceptions\ValidationException;
 use App\Services\ClientService;
+use App\service\Security\Csrf;
 use flight\Engine;
 use Throwable;
 
@@ -23,10 +24,14 @@ class ClientController
     /** @var ClientService */
     private $clientService;
 
-    public function __construct(Engine $app, ClientService $clientService)
+    /** @var Csrf */
+    private $csrf;
+
+    public function __construct(Engine $app, ClientService $clientService, Csrf $csrf)
     {
         $this->app = $app;
         $this->clientService = $clientService;
+        $this->csrf = $csrf;
     }
 
     public function index(): void
@@ -74,6 +79,7 @@ class ClientController
         $this->app->render('jirama/utilisateur/detail', [
             'sidebar_active' => 'utilisateurs',
             'sidebar_user' => null,
+            'csrf_token' => $this->csrf->token(),
             'client' => $client,
             'clients_error' => $error,
         ]);
@@ -200,6 +206,7 @@ class ClientController
         $this->app->render('jirama/utilisateurs', [
             'sidebar_active' => 'utilisateurs',
             'sidebar_user' => null,
+            'csrf_token' => $this->csrf->token(),
             'clients' => $clients,
             'clients_error' => $loadError,
             'form_values' => $formValues,

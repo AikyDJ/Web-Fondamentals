@@ -39,19 +39,26 @@
             </p>
           </div>
 
-          <form class="flex flex-col gap-gutter-md" action="#" method="post">
+          {% if error|default('') %}
+          <div role="alert" data-component-id="alert-error" data-component-type="alert" data-component-variant="error" class="bg-light-error-container text-light-on-error-container border border-light-error rounded-md px-gutter-md py-gutter-sm font-body text-body-sm">
+            {{ error }}
+          </div>
+          {% endif %}
+
+          <form class="flex flex-col gap-gutter-md" action="{{ base_url }}connexion" method="post">
+            <input type="hidden" name="_csrf" value="{{ csrf_token|default('') }}">
             <!-- COMPONENT: input-field-icon -->
             <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs w-full">
               <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Adresse e-mail professionnelle</span>
               <div class="relative flex items-center">
                 <span aria-hidden="true" class="material-symbols-outlined absolute left-3 text-light-on-surface-variant text-[18px]">mail</span>
-                <input type="email" placeholder="nom@entreprise.mg" inputmode="email" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <input type="email" name="email" value="{{ email|default('') }}" placeholder="nom@entreprise.mg" inputmode="email" autocomplete="username" required class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
               </div>
             </label>
 
             <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs w-full">
               <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Mot de passe</span>
-              <input type="password" placeholder="Votre mot de passe" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <input type="password" name="password" placeholder="Votre mot de passe" autocomplete="current-password" required class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
             </label>
 
             <div class="flex items-center justify-between gap-gutter-md pt-gutter-xs">
@@ -64,7 +71,7 @@
 
             <div class="pt-gutter-sm">
               <!-- COMPONENT: button-primary -->
-              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm rounded bg-light-primary text-light-on-primary px-gutter-md py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm rounded bg-light-primary text-light-on-primary px-gutter-md py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
                 <span data-design-text-token="label-lg">Ouvrir la session</span>
               </button>
             </div>

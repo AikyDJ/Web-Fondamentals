@@ -41,5 +41,3 @@ database.sqlite-wal
 # OS metadata files
 .DS_Store
 Thumbs.db
-
-tests/
