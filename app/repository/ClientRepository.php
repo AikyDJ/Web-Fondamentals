@@ -25,8 +25,11 @@ final class ClientRepository
      *
      * @return array<int, array<string, mixed>>
      */
-    public function findAllWithUser(): array
+    public function findAllWithUser(?int $page = 1, ?int $perPage = 20): array
     {
+        $page = max(1, $page ?? 1);
+        $perPage = max(1, $perPage ?? 20);
+
         $query = "SELECT
             c.id,
             c.nom,
@@ -39,15 +42,24 @@ final class ClientRepository
             c.telephone
         FROM client c
         JOIN users u ON c.id_user = u.id
-        ORDER BY c.nom ASC, c.prenom ASC";
+        ORDER BY c.nom ASC, c.prenom ASC
+        LIMIT :limit OFFSET :offset";
 
         $stmt = $this->pdo->prepare($query);
+        $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', ($page - 1) * $perPage, PDO::PARAM_INT);
         $stmt->execute();
 
         /** @var array<int, array<string, mixed>> $rows */
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        return $rows;
+    }
+
+    public function countAll(): int
+    {
+        $stmt = $this->pdo->query('SELECT COUNT(*) FROM client');
+
+        return (int) $stmt->fetchColumn();
     }
 
     /**

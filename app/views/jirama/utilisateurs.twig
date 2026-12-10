@@ -50,7 +50,7 @@
           <section class="lg:col-span-7 flex flex-col gap-gutter-md">
             <div class="flex items-center justify-between">
               <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Annuaire des utilisateurs</h2>
-              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Table Utilisateur · {{ clients|default([])|length }} profil(s)</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Table Utilisateur · {{ total_clients|number_format }} profil(s)</span>
             </div>
 
             <div data-component-id="table-selectable" data-component-type="table" data-component-variant="selectable" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden w-full">
@@ -102,6 +102,24 @@
                   {% endfor %}
                 </tbody>
               </table>
+              {# page links #}
+              <div class="flex items-center justify-between px-gutter-md py-gutter-sm bg-light-surface-container-low border-t border-light-outline-variant">
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Page {{ current_page|default(1) }} sur {{ total_pages|default(1) }}</span>
+                <div class="flex items-center gap-gutter-xs">
+                  {% if current_page|default(1) > 1 %}
+                  <a href="{{ base_url }}utilisateurs?page={{ current_page - 1 }}" class="inline-flex items-center gap-gutter-xs rounded bg-light-surface-container px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change" aria-label="Page précédente">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+                    <span>Précédent</span>
+                  </a>
+                  {% endif %}
+                  {% if current_page|default(1) < total_pages|default(1) %}
+                  <a href="{{ base_url }}utilisateurs?page={{ current_page + 1 }}" class="inline-flex items-center gap-gutter-xs rounded bg-light-surface-container px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change" aria-label="Page suivante">
+                    <span>Suivant</span>
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+                  </a>
+                  {% endif %}
+                </div>
+              </div>
             </div>
           </section>
 

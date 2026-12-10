@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Exceptions\ValidationException;
-use App\Services\ClientService;
+use App\service\User\ClientService;
 use App\service\Security\Csrf;
 use flight\Engine;
 use Throwable;
@@ -36,7 +36,9 @@ class ClientController
 
     public function index(): void
     {
-        $this->renderIndex();
+        $page = $this->app->request()->query->page ?? 1;
+        $currentPage = max(1, (int) $page);
+        $this->renderIndex([], null, [], [], $currentPage);
     }
 
     public function store(): void
@@ -186,21 +188,26 @@ class ClientController
      * @param array<string, string> $formValues
      * @param array<string, string> $formErrors
      */
-    private function renderIndex(array $clients = [], ?string $error = null, array $formValues = [], array $formErrors = []): void
+    private function renderIndex(array $clients = [], ?string $error = null, array $formValues = [], array $formErrors = [], int $currentPage = 1): void
     {
         $loadError = $error;
-        if ($clients === [] && $error === null) {
-            try {
-                $clients = $this->clientService->listClients();
-            } catch (Throwable $e) {
-                $loadError = $e->getMessage();
+        $totalPages = 1;
+
+        try {
+            $totalPages = $this->clientService->totalPages(20);
+            $currentPage = max(1, min($currentPage, $totalPages));
+
+            if ($clients === [] && $error === null) {
+                $clients = $this->clientService->listClients($currentPage);
+            } elseif ($clients === [] && $error !== null) {
+                try {
+                    $clients = $this->clientService->listClients($currentPage);
+                } catch (Throwable $e) {
+                    // Keep the original form/db error visible.
+                }
             }
-        } elseif ($clients === [] && $error !== null) {
-            try {
-                $clients = $this->clientService->listClients();
-            } catch (Throwable $e) {
-                // Keep the original form/db error visible.
-            }
+        } catch (Throwable $e) {
+            $loadError = $loadError ?? $e->getMessage();
         }
 
         $this->app->render('jirama/utilisateurs', [
@@ -208,10 +215,13 @@ class ClientController
             'sidebar_user' => null,
             'csrf_token' => $this->csrf->token(),
             'clients' => $clients,
+            'total_clients' => $this->clientService->getTotalClients(), // Approximation of total clients
             'clients_error' => $loadError,
             'form_values' => $formValues,
             'form_errors' => $formErrors,
             'form_success' => null,
+            'current_page' => $currentPage,
+            'total_pages' => $totalPages,
         ]);
     }
 }

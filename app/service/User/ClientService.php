@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Services;
+namespace App\service\User;
 
 use App\Exceptions\ValidationException;
 use App\repository\ClientRepository;
@@ -30,11 +30,22 @@ class ClientService
      *
      * @return array<int, array<string, mixed>>
      */
-    public function listClients(): array
+    public function listClients(?int $page = 1, int $perPage = 20): array
     {
-        return $this->clients->findAllWithUser();
+        return $this->clients->findAllWithUser($page, $perPage);
     }
 
+    public function totalPages(int $perPage = 20): int
+    {
+        $total = $this->clients->countAll();
+
+        return max(1, (int) ceil($total / max(1, $perPage)));
+    }
+
+    public function getTotalClients(): int
+    {
+        return $this->clients->countAll();
+    }
     /**
      * @return array<string, mixed>|null
      */
