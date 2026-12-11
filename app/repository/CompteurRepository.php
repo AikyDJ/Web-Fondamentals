@@ -13,7 +13,7 @@ final class CompteurRepository {
 
     public function findById(int $id): ?Compteur
     {
-        $request = $this->pdo->prepare('SELECT id, user_id, num_serie FROM compteur WHERE id = :id LIMIT 1');
+        $request = $this->pdo->prepare('SELECT id, user_id, num_serie, type_compteur_id FROM compteur WHERE id = :id LIMIT 1');
         $request->execute(['id' => $id]);
         $row = $request->fetch(PDO::FETCH_ASSOC);
         if ($row === false) {
@@ -23,12 +23,13 @@ final class CompteurRepository {
         $compteur->id = (int) $row['id'];
         $compteur->user_id = (int) $row['user_id'];
         $compteur->num_serie = (int) $row['num_serie'];
+        $compteur->type_compteur_id = (int) $row['type_compteur_id'];
         return $compteur;
     }
 
     public function findByNumSerie(int $numSerie): ?Compteur
     {
-        $request = $this->pdo->prepare('SELECT id, user_id, num_serie FROM compteur WHERE num_serie = :num_serie LIMIT 1');
+        $request = $this->pdo->prepare('SELECT id, user_id, num_serie, type_compteur_id FROM compteur WHERE num_serie = :num_serie LIMIT 1');
         $request->execute(['num_serie' => $numSerie]);
         $row = $request->fetch(PDO::FETCH_ASSOC);
         if ($row === false) {
@@ -38,6 +39,7 @@ final class CompteurRepository {
         $compteur->id = (int) $row['id'];
         $compteur->user_id = (int) $row['user_id'];
         $compteur->num_serie = (int) $row['num_serie'];
+        $compteur->type_compteur_id = (int) $row['type_compteur_id'];
         return $compteur;
     }
 
@@ -53,17 +55,19 @@ final class CompteurRepository {
             $compteur->id = (int) $row['id'];
             $compteur->user_id = (int) $row['user_id'];
             $compteur->num_serie = (int) $row['num_serie'];
+            $compteur->type_compteur_id = (int) $row['type_compteur_id'];
             $compteurs[] = $compteur;
         }
         return $compteurs;
     }
 
-    public function create(int $userId, int $numSerie): bool
+    public function create(int $userId, int $numSerie, int $typeCompteurId): bool
     {
-        $request = $this->pdo->prepare('INSERT INTO compteur (user_id, num_serie) VALUES (:user_id, :num_serie)');
+        $request = $this->pdo->prepare('INSERT INTO compteur (user_id, num_serie, type_compteur_id) VALUES (:user_id, :num_serie, :type_compteur_id)');
         return $request->execute([
             'user_id' => $userId,
             'num_serie' => $numSerie,
+            'type_compteur_id' => $typeCompteurId,
         ]);
     }
 

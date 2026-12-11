@@ -11,7 +11,7 @@ use flight\ActiveRecord;
  *
  * @property int    $id
  * @property int    $compteur_id
- * @property int    $consommation_id
+ * @property int    $valeur_cons
  * @property string $date_releve
  */
 class ReleveConsommation extends ActiveRecord

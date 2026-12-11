@@ -13,7 +13,7 @@ final  class ReleveConsommationRepository {
 
     public function findById(int $id): ?ReleveConsommation
     {
-        $request = $this->pdo->prepare('SELECT id, compteur_id, consommation_id, date_releve FROM releve_consommation WHERE id = :id LIMIT 1');
+        $request = $this->pdo->prepare('SELECT id, compteur_id, valeur_cons, date_releve FROM releve_consommation WHERE id = :id LIMIT 1');
         $request->execute(['id' => $id]);
         $row = $request->fetch(PDO::FETCH_ASSOC);
         if ($row === false) {
@@ -22,7 +22,7 @@ final  class ReleveConsommationRepository {
         $releve = new ReleveConsommation($this->pdo);
         $releve->id = (int) $row['id'];
         $releve->compteur_id = (int) $row['compteur_id'];
-        $releve->consommation_id = (int) $row['consommation_id'];
+        $releve->valeur_cons = (int) $row['valeur_cons'];
         $releve->date_releve = (string) $row['date_releve'];
         return $releve;
     }
@@ -38,7 +38,7 @@ final  class ReleveConsommationRepository {
             $releve = new ReleveConsommation($this->pdo);
             $releve->id = (int) $row['id'];
             $releve->compteur_id = (int) $row['compteur_id'];
-            $releve->consommation_id = (int) $row['consommation_id'];
+            $releve->valeur_cons = (int) $row['valeur_cons'];
             $releve->date_releve = (string) $row['date_releve'];
             $releves[] = $releve;
         }
@@ -47,7 +47,7 @@ final  class ReleveConsommationRepository {
 
     public function findByCompteurIdAndDate(int $compteurId, string $dateReleve): ?ReleveConsommation
     {
-        $request = $this->pdo->prepare('SELECT id, compteur_id, consommation_id, date_releve FROM releve_consommation WHERE compteur_id = :compteur_id AND date_releve = :date_releve LIMIT 1');
+        $request = $this->pdo->prepare('SELECT id, compteur_id, valeur_cons, date_releve FROM releve_consommation WHERE compteur_id = :compteur_id AND date_releve = :date_releve LIMIT 1');
         $request->execute([
             'compteur_id' => $compteurId,
             'date_releve' => $dateReleve,
@@ -59,17 +59,17 @@ final  class ReleveConsommationRepository {
         $releve = new ReleveConsommation($this->pdo);
         $releve->id = (int) $row['id'];
         $releve->compteur_id = (int) $row['compteur_id'];
-        $releve->consommation_id = (int) $row['consommation_id'];
+        $releve->valeur_cons = (int) $row['valeur_cons'];
         $releve->date_releve = (string) $row['date_releve'];
         return $releve;
     }
 
-    public function create(int $compteurId, int $consommationId, string $dateReleve): bool
+    public function create(int $compteurId, int $valeurCons, string $dateReleve): bool
     {
-        $request = $this->pdo->prepare('INSERT INTO releve_consommation (compteur_id, consommation_id, date_releve) VALUES (:compteur_id, :consommation_id, :date_releve)');
+        $request = $this->pdo->prepare('INSERT INTO releve_consommation (compteur_id, valeur_cons, date_releve) VALUES (:compteur_id, :valeur_cons, :date_releve)');
         return $request->execute([
             'compteur_id' => $compteurId,
-            'consommation_id' => $consommationId,
+            'valeur_cons' => $valeurCons,
             'date_releve' => $dateReleve,
         ]);
     }

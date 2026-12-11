@@ -12,6 +12,7 @@ use flight\ActiveRecord;
  * @property int $id
  * @property int $user_id
  * @property int $num_serie
+ * @property int $type_compteur_id
  */
 class Compteur extends ActiveRecord
 {
