@@ -1,0 +1,53 @@
+<!-- Barre latérale macOS partagée — variable attendue : sidebar_active (tableau_de_bord|compteurs|facturation|mobile|utilisateurs) -->
+{% set nav_items = [
+    {id: 'tableau_de_bord', icon: 'dashboard', label: 'Tableau de bord', href: base_url ~ 'tableau-de-bord'},
+    {id: 'compteurs', icon: 'speed', label: 'Compteurs & Relevés', href: base_url ~ 'compteurs'},
+    {id: 'facturation', icon: 'receipt_long', label: 'Facturation', href: base_url ~ 'facturation'},
+    {id: 'mobile', icon: 'smartphone', label: 'Mobile & Historique', href: base_url ~ 'mobile'},
+    {id: 'utilisateurs', icon: 'group', label: 'Utilisateurs & Rôles', href: base_url ~ 'utilisateurs'},
+] %}
+
+<aside class="w-72 shrink-0 min-h-[1024px] bg-light-surface-container-low border-r border-light-outline-variant flex flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="flex flex-col gap-gutter-xl">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="w-2.5 h-2.5 rounded-full bg-light-outline-variant" aria-hidden="true"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-light-outline-variant" aria-hidden="true"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-light-primary" aria-hidden="true"></span>
+      </div>
+      <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">v2.4 · MG</span>
+    </div>
+
+    <div class="flex flex-col gap-gutter-xs">
+      <span class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Rano &amp; Jiro Pro</span>
+      <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Gestion Eau &amp; Électricité</span>
+    </div>
+
+    <nav class="flex flex-col gap-gutter-xs" aria-label="Navigation principale">
+      {% for item in nav_items %}
+      <a href="{{ item.href }}" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded {% if item.id == sidebar_active|default('') %}bg-light-primary text-light-on-primary font-label text-label-lg{% else %}text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change{% endif %}">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">{{ item.icon }}</span>
+        <span data-design-text-token="label-lg">{{ item.label }}</span>
+      </a>
+      {% endfor %}
+    </nav>
+  </div>
+
+  {% if sidebar_user is defined and sidebar_user %}
+  <div class="pt-gutter-md border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+    <div class="flex items-center gap-gutter-sm">
+      <div class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-lg">{{ sidebar_user.initial }}</div>
+      <div class="flex flex-col">
+        <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">{{ sidebar_user.name }}</span>
+        <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">{{ sidebar_user.role }}</span>
+      </div>
+    </div>
+    <form method="post" action="{{ base_url }}deconnexion" class="inline-flex">
+      <input type="hidden" name="_csrf" value="{{ csrf_token|default('') }}">
+      <button type="submit" aria-label="Se déconnecter" class="text-light-on-surface-variant hover:text-light-on-surface p-gutter-xs rounded">
+        <span class="material-symbols-outlined text-[18px]">logout</span>
+      </button>
+    </form>
+  </div>
+  {% endif %}
+</aside>

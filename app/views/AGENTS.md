@@ -8,7 +8,7 @@ HTML (and fragments) only. **Twig** under `app/views/`. No PHP view files for ne
 
 ## Nuances (easy to get wrong)
 
-1. **Engine:** Twig is registered in `services.php`. Controllers call `$app->render('name', $data)` which maps to Twig (`.twig` optional in the name).
+1. **Engine:** Twig is registered in `services.php`. Controllers call `$app->render('name', $data)` which maps to Twig (`.twig` optional in the name). Templates are Twig syntax stored as `.twig` files.
 2. **Layout:** extend `layout.twig` for full pages:
 
    ```twig

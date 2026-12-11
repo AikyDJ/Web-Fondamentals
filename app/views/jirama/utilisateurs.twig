@@ -1,0 +1,133 @@
+{% extends 'jirama/layout.twig' %}
+{% block title %}Utilisateurs & Rôles — Rano & Jiro Pro{% endblock %}
+{% block body %}
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Barre latérale macOS partagée -->
+    {% include 'jirama/_sidebar.twig' %}
+
+    <!-- Zone principale -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 border-b border-light-outline-variant bg-light-surface-container-lowest px-gutter-xl flex items-center justify-between gap-gutter-lg shrink-0">
+        <div>
+          <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Utilisateurs & Rôles multi-accès</h1>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <div class="relative flex items-center w-64">
+            <span aria-hidden="true" class="material-symbols-outlined absolute left-3 text-light-on-surface-variant text-[18px]">search</span>
+            <label for="search-box" class="hidden">Rechercher un utilisateur...</label>
+            <input type="search" id="search-box" placeholder="Rechercher un utilisateur..." class="w-full rounded bg-light-surface-container-low border border-light-outline-variant pl-9 pr-gutter-md py-gutter-xs font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </div>
+          <button type="button" class="inline-flex items-center gap-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface" aria-label="Notifications">
+            <span class="material-symbols-outlined text-[18px]">notifications</span>
+            <span data-design-text-token="label-lg">{{ notifications_count|default(0) }}</span>
+          </button>
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm rounded bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+            <span data-design-text-token="label-lg">Nouvel utilisateur</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-lg">
+
+        {% if notification is defined and notification %}
+        <!-- Notification de mise à jour des droits -->
+        <div role="alert" data-component-id="alert-info" data-component-type="alert" data-component-variant="info" class="flex items-center justify-between gap-gutter-md bg-light-secondary-container border border-light-outline-variant rounded-md px-gutter-md py-gutter-sm text-light-on-secondary-container">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-primary text-[20px]" aria-hidden="true">verified_user</span>
+            <span class="font-body text-body-md" data-design-text-token="body-md">{{ notification }}</span>
+          </div>
+          <button type="button" aria-label="Fermer la notification" class="text-light-on-surface-variant hover:text-light-on-surface p-gutter-xs rounded">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+        {% endif %}
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- Tableau des utilisateurs (Table Utilisateur) -->
+          <section class="lg:col-span-7 flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Annuaire des utilisateurs</h2>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Table Utilisateur · {{ total_clients|number_format }} profil(s)</span>
+            </div>
+
+            <div data-component-id="table-selectable" data-component-type="table" data-component-variant="selectable" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden w-full">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <tr>
+
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface-variant"><span data-design-text-token="label-lg">Nom complet</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface-variant"><span data-design-text-token="label-lg">Rôle</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface-variant"><span data-design-text-token="label-lg">Secteur</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface-variant"><span data-design-text-token="label-lg">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant">
+                  {% for client in clients|default([]) %}
+                  <tr>
+
+                    <td class="px-gutter-md py-gutter-md font-body text-body-md text-light-on-surface">
+                      <span data-design-text-token="body-md">{{ client.nom|default('') }} {{ client.prenom|default('') }}</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md font-label text-label-sm text-light-on-surface">
+                      <span data-design-text-token="label-sm">{{ client.role|default('Client / Abonné') }}</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md font-body text-body-sm text-light-on-surface-variant">
+                      <span data-design-text-token="body-sm">{{ client.adresse|default('—') }}</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <a href="{{ base_url }}utilisateurs/{{ client.id|default('') }}" class="inline-flex items-center gap-gutter-xs rounded  px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change" aria-label="Voir le profil de {{ client.prenom|default('') }} {{ client.nom|default('') }}">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+                      </a>
+                      {# edit bt#}
+                      <a href="{{ base_url }}utilisateurs/{{ client.id|default('') }}/edit" class="inline-flex items-center gap-gutter-xs rounded  px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change" aria-label="Modifier le profil de {{ client.prenom|default('') }} {{ client.nom|default('') }}">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                      </a>
+                      {# delete bt#}
+                      <form action="{{ base_url }}utilisateurs/{{ client.id|default('') }}/delete" method="post" class="inline" data-confirm="Voulez-vous vraiment supprimer {{ client.prenom|default('') }} {{ client.nom|default('') }} ? Cette action est irréversible.">
+                        <button type="submit" class="inline-flex items-center gap-gutter-xs rounded  px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change" aria-label="Supprimer le profil de {{ client.prenom|default('') }} {{ client.nom|default('') }}">
+                          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                  {% else %}
+                  <tr>
+                    <td colspan="4" class="px-gutter-md py-gutter-lg font-body text-body-md text-light-on-surface-variant text-center">
+                      <span data-design-text-token="body-md">Aucun utilisateur trouvé.</span>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+              {# page links #}
+              <div class="flex items-center justify-between px-gutter-md py-gutter-sm bg-light-surface-container-low border-t border-light-outline-variant">
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Page {{ current_page|default(1) }} sur {{ total_pages|default(1) }}</span>
+                <div class="flex items-center gap-gutter-xs">
+                  {% if current_page|default(1) > 1 %}
+                  <a href="{{ base_url }}utilisateurs?page={{ current_page - 1 }}" class="inline-flex items-center gap-gutter-xs rounded bg-light-surface-container px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change" aria-label="Page précédente">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+                    <span>Précédent</span>
+                  </a>
+                  {% endif %}
+                  {% if current_page|default(1) < total_pages|default(1) %}
+                  <a href="{{ base_url }}utilisateurs?page={{ current_page + 1 }}" class="inline-flex items-center gap-gutter-xs rounded bg-light-surface-container px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change" aria-label="Page suivante">
+                    <span>Suivant</span>
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+                  </a>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Formulaire visible de Création d'Utilisateur -->
+          {%  include('jirama/utilisateur/form.twig') %}
+
+        </div>
+      </main>
+    </div>
+  </div>
+{% endblock %}

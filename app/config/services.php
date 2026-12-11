@@ -4,7 +4,7 @@
  * Services + Dice DI wiring.
  *
  * Bootstrap (web) provides:
- *   @var \flight\Engine<object> $app
+ *   @var \flight\Engine $app
  *   @var \App\Utils\Config      $config
  *   @var string                 $projectRoot
  *   @var string                 $ds
@@ -16,6 +16,11 @@
 
 use App\Utils\Config;
 use App\Utils\DatabaseFactory;
+use App\service\Auth\Auth;
+use App\service\Security\Csrf;
+use App\repository\ClientRepository;
+use App\repository\LoginAttemptRepository;
+use App\repository\UserRepository;
 use Dice\Dice;
 use flight\database\SimplePdo;
 use flight\debug\tracy\TracyExtensionLoader;
@@ -56,7 +61,10 @@ if (Debugger::$showBar === true && PHP_SAPI !== 'cli' && class_exists(TracyExten
 $db = null;
 if (DatabaseFactory::isEnabled($config)) {
     $db = DatabaseFactory::create($config);
-    // Optional Flight::db() for ecosystem code; app layer should inject SimplePdo
+    // Expose the connection as a variable (`$app->get('db')`) and as a mapped
+    // callable (`$app->db()` / `Flight::db()`). Both forms are used across the
+    // app/ecosystem, so keep them in sync.
+    $app->set('db', $db);
     $app->map('db', function () use ($db) {
         return $db;
     });
@@ -83,10 +91,13 @@ $twig->addGlobal('app_env', $config->env());
 // Always trailing slash so {{ base_url }}posts joins correctly under subpaths
 $twig->addGlobal('base_url', $config->baseUrl());
 
-// Map Flight render → Twig (single documented view path)
+// Map Flight render → Twig (single documented view path).
+// Views are Twig templates stored as .twig files.
 $app->map('render', function (string $template, array $data = []) use ($app, $twig) {
-    // Allow "welcome" or "welcome.twig"
-    if (substr($template, -5) !== '.twig') {
+    // Accept "welcome", "welcome.twig" and legacy "welcome.html"
+    if (substr($template, -5) === '.html') {
+        $template = substr($template, 0, -5) . '.twig';
+    } elseif (substr($template, -5) !== '.twig') {
         $template .= '.twig';
     }
     $app->response()->write($twig->render($template, $data));
@@ -107,6 +118,8 @@ if ($savePath !== null && $savePath !== '') {
 if (PHP_SAPI === 'cli') {
     $sessionOptions['start_session'] = false;
 }
+// Cookie de session : HttpOnly est déjà posé par la lib ; SameSite=Lax comme dans le snippet.
+ini_set('session.cookie_samesite', 'Lax');
 $session = new Session($sessionOptions);
 
 // ---------------------------------------------------------------------------
@@ -124,6 +137,7 @@ $substitutions = [
 
 if ($db instanceof SimplePdo) {
     $substitutions[SimplePdo::class] = $db;
+    $substitutions[PDO::class] = $db;
 }
 
 $container = $container->addRule('*', [
@@ -136,6 +150,12 @@ $container = $container->addRule(Environment::class, ['shared' => true]);
 $container = $container->addRule(Session::class, ['shared' => true]);
 if ($db instanceof SimplePdo) {
     $container = $container->addRule(SimplePdo::class, ['shared' => true]);
+    $container = $container->addRule(PDO::class, ['shared' => true]);
+    $container = $container->addRule(UserRepository::class, ['shared' => true]);
+    $container = $container->addRule(LoginAttemptRepository::class, ['shared' => true]);
+    $container = $container->addRule(ClientRepository::class, ['shared' => true]);
+    $container = $container->addRule(Auth::class, ['shared' => true]);
+    $container = $container->addRule(Csrf::class, ['shared' => true]);
 }
 
 $app->registerContainerHandler(function ($class, $params) use ($container) {

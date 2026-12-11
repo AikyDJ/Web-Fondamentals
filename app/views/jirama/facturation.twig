@@ -1,0 +1,139 @@
+{% extends 'jirama/layout.twig' %}
+{% block title %}Consommation & Paiement — Rano & Jiro Pro{% endblock %}
+{% block body %}
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Barre latérale macOS partagée -->
+    {% include 'jirama/_sidebar.twig' %}
+
+    <!-- Zone principale -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 border-b border-light-outline-variant bg-light-surface-container-lowest px-gutter-xl flex items-center justify-between gap-gutter-lg shrink-0">
+        <div>
+          <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Consommation & Paiement</h1>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <div class="relative flex items-center w-64">
+            <span aria-hidden="true" class="material-symbols-outlined absolute left-3 text-light-on-surface-variant text-[18px]">search</span>
+            <input type="search" placeholder="Rechercher facture, abonné..." class="w-full rounded bg-light-surface-container-low border border-light-outline-variant pl-9 pr-gutter-md py-gutter-xs font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </div>
+          <button type="button" class="inline-flex items-center gap-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface" aria-label="Notifications">
+            <span class="material-symbols-outlined text-[18px]">notifications</span>
+            <span data-design-text-token="label-lg">{{ notifications_count|default(0) }}</span>
+          </button>
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm rounded bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt</span>
+            <span data-design-text-token="label-lg">Générer factures</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-lg">
+
+        {% if notification is defined and notification %}
+        <!-- Notification facturation -->
+        <div role="alert" data-component-id="alert-info" data-component-type="alert" data-component-variant="info" class="flex items-center justify-between gap-gutter-md bg-light-secondary-container border border-light-outline-variant rounded-md px-gutter-md py-gutter-sm text-light-on-secondary-container">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-primary text-[20px]" aria-hidden="true">info</span>
+            <span class="font-body text-body-md" data-design-text-token="body-md">{{ notification }}</span>
+          </div>
+          <button type="button" aria-label="Fermer la notification" class="text-light-on-surface-variant hover:text-light-on-surface p-gutter-xs rounded">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+        {% endif %}
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- Tableau des consommations à payer (Table Consommation) -->
+          <section class="lg:col-span-7 flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Détail des consommations</h2>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Période : {{ periode|default('') }}</span>
+            </div>
+
+            <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden w-full">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface-variant"><span data-design-text-token="label-lg">Facture</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface-variant"><span data-design-text-token="label-lg">Abonné</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface-variant text-right"><span data-design-text-token="label-lg">Volume</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface-variant text-right"><span data-design-text-token="label-lg">Total (Ar)</span></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant">
+                  {% for facture in factures|default([]) %}
+                  <tr class="{% if loop.first %}bg-light-secondary-container{% endif %}">
+                    <td class="px-gutter-md py-gutter-md font-mono text-mono-md {% if loop.first %}text-light-primary{% else %}text-light-on-surface{% endif %} tabular-nums"><span data-design-text-token="mono-md">{{ facture.numero }}</span></td>
+                    <td class="px-gutter-md py-gutter-md font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">{{ facture.abonne }}</span></td>
+                    <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-light-on-surface text-right tabular-nums"><span data-design-text-token="mono-md">{{ facture.volume }}</span></td>
+                    <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-light-on-surface text-right tabular-nums"><span data-design-text-token="mono-md">{{ facture.total }} Ar</span></td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Formulaire visible de Paiement (Table Payement) -->
+          <section class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md" aria-label="Formulaire de paiement">
+            <header class="pb-gutter-sm border-b border-light-outline-variant flex items-center justify-between">
+              <div>
+                <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Formulaire de paiement</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Table Payement · Encaissement en Ariary (Ar)</p>
+              </div>
+              <span class="font-mono text-mono-md text-light-primary tabular-nums" data-design-text-token="mono-md">{{ facture_active.numero|default('') }}</span>
+            </header>
+
+            <form class="flex flex-col gap-gutter-md" action="#" method="post">
+              <label class="flex flex-col gap-gutter-xs w-full">
+                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Facture / Consommation</span>
+                <select class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                  {% for facture in factures|default([]) %}
+                  <option>{{ facture.numero }} — {{ facture.abonne }} ({{ facture.total }} Ar)</option>
+                  {% endfor %}
+                </select>
+              </label>
+
+              <div class="grid grid-cols-2 gap-gutter-md">
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Montant à payer (Ar)</span>
+                  <input type="text" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                </label>
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Date d'encaissement</span>
+                  <input type="date" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                </label>
+              </div>
+
+              <label class="flex flex-col gap-gutter-xs w-full">
+                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Mode de règlement</span>
+                <select class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                  {% for mode in modes_paiement|default([]) %}
+                  <option>{{ mode }}</option>
+                  {% endfor %}
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs w-full">
+                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Référence transaction</span>
+                <input type="text" placeholder="Numéro de reçu ou référence Mobile Money" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </label>
+
+              <div class="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
+                <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant px-gutter-md py-gutter-sm font-label text-label-lg hover:bg-light-surface-container-low">
+                  <span data-design-text-token="label-lg">Aperçu reçu</span>
+                </button>
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center rounded bg-light-primary text-light-on-primary px-gutter-md py-gutter-sm font-label text-label-lg hover:bg-light-primary-container">
+                  <span data-design-text-token="label-lg">Valider le paiement</span>
+                </button>
+              </div>
+            </form>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+{% endblock %}

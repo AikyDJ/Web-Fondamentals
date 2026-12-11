@@ -76,7 +76,7 @@ public/index.php
 | Models | `App\Model\…` → `app/Model/` |
 | Utils classes | `App\Utils\…` → `app/Utils/` |
 | CLI commands | `App\Command\…` → `app/commands/` (Runway scans this path) |
-| Views | `app/views/*.twig` (not PHP classes) |
+| Views | `app/views/*.twig` (not PHP classes; rendered by Twig) |
 | Framework | `flight\…` (unchanged) |
 
 Composer PSR-4: `"App\\": "app/"`. Directory names **must** match case on Linux.
@@ -95,7 +95,7 @@ Composer PSR-4: `"App\\": "app/"`. Directory names **must** match case on Linux.
 | Model | `app/Model/` | Extend `flight\ActiveRecord`; pass SimplePdo |
 | Migration | `migrations/` | SQLite: `YYYYMMDDHHMMSS_description.sql`; MySQL: `…_description.mysql.sql`; then `php runway migrate` |
 | Config key | sample + ENV_MAP + Config | Literals in `config.php`; secrets in `.env` |
-| View | `app/views/` | Twig; extend `layout.twig` when HTML |
+| View | `app/views/` | Twig templates stored as `.twig`; extend `layout.twig` when HTML |
 | Command | `app/commands/` | Extend Runway `AbstractBaseCommand` |
 
 ---
@@ -200,6 +200,31 @@ composer check
 
 ---
 
+## Front-end build (Rano & Jiro pages)
+
+The Jirama pages are **fully offline**: no Tailwind CDN, no Google Fonts, no remote images.
+
+| Piece | Source | Output (committed) |
+|-------|--------|--------------------|
+| Tailwind config | `tailwind.config.js` | — |
+| CSS entry | `resources/css/jirama.css` + generated `resources/css/fonts.css` | `public/assets/css/jirama.css` |
+| Fonts | `scripts/copy-fonts.mjs` (from `@fontsource/*`) | `public/assets/fonts/*.woff2` |
+| Images | `public/assets/img/*.svg` | — |
+
+Commands:
+
+```bash
+npm install        # once
+npm run build      # copy fonts + compile Tailwind (minified)
+npm run watch:css  # rebuild CSS on change while editing views
+```
+
+- Do not edit `public/assets/css/jirama.css` by hand — it is generated.
+- Add new utility classes in templates (`app/views/**/*.twig`), then rerun `npm run build`.
+- Keep `resources/css/jirama.css` as the only Tailwind entry point.
+
+---
+
 ## MCP & docs
 
 - Docs: https://docs.flightphp.com  
@@ -226,3 +251,4 @@ App code targets portable style (avoid 8.1-only syntax in application classes wh
 - Do not put secrets in git; see SECURITY.md
 - Do not skip `composer test` / `composer analyse` after application-code changes
 - Do not lower PHPStan level below 8 without an explicit project decision
+- Do not reintroduce the Tailwind CDN or remote font/image URLs in views — rebuild the local assets instead

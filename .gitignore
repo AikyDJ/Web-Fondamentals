@@ -36,7 +36,10 @@ composer.phar
 *.swp
 *.swo
 *~
-
+database.sqlite-shm
+database.sqlite-wal
 # OS metadata files
 .DS_Store
 Thumbs.db
+
+tests/Unit/

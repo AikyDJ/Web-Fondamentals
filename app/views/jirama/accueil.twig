@@ -1,0 +1,168 @@
+{% extends 'jirama/layout.twig' %}
+{% block title %}Rano & Jiro Madagascar — Service National Eau & Électricité{% endblock %}
+{% block body %}
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Barre d'annonce gouvernementale en direct -->
+    <div class="hero-banner-gradient text-light-on-primary px-gutter-xl py-gutter-sm">
+      <div class="max-w-6xl mx-auto flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span>
+          <span class="font-body text-body-sm" data-design-text-token="body-sm">Entreprise publique commissionnée par l'État Malagasy · Campagne Décembre 2026 active dans 6 régions</span>
+        </div>
+        <span class="font-mono text-mono-md tabular-nums shrink-0" data-design-text-token="mono-md">Devise : Ariary (Ar)</span>
+      </div>
+    </div>
+
+    <!-- Navigation publique épurée : Se connecter uniquement -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-xl h-16 flex items-center sticky top-0 z-20">
+      <div class="max-w-6xl mx-auto w-full flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded hero-banner-gradient text-light-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bolt</span>
+          </div>
+          <span class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Rano & Jiro Madagascar</span>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-gutter-lg" aria-label="Navigation du site">
+          <a href="#regions" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change" data-design-text-token="label-lg">Régions</a>
+          <a href="#tarifs" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change" data-design-text-token="label-lg">Tarifs Ar</a>
+          <a href="#facture" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change" data-design-text-token="label-lg">Ma facture</a>
+        </nav>
+
+        <div class="flex items-center">
+          <a data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="{{ base_url }}connexion" class="inline-flex items-center justify-center gap-gutter-sm rounded bg-light-primary text-light-on-primary px-gutter-md py-gutter-sm font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
+            <span data-design-text-token="label-lg">Se connecter</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="flex-1 flex flex-col gap-section py-section px-gutter-xl">
+
+      <!-- Hero éditorial centré avec grand visuel vivant -->
+      <section class="max-w-6xl mx-auto w-full flex flex-col items-center text-center gap-gutter-lg">
+        <div class="inline-flex items-center gap-gutter-sm pill-actif rounded-full px-gutter-md py-gutter-xs">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">public</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Service Public National · Madagascar</span>
+        </div>
+
+        <h1 class="font-headline text-display-md text-light-on-surface text-balance max-w-3xl" data-design-text-token="display-md">
+          L'énergie et l'eau potable au service de chaque région malagasy.
+        </h1>
+
+        <p class="font-body text-body-md text-light-on-surface-variant text-pretty max-w-2xl" data-design-text-token="body-md">
+          Sous mandat du gouvernement de Madagascar, Rano & Jiro assure la production, le relevé des compteurs et la facturation transparente en Ariary (Ar) pour les ménages, entreprises et collectivités.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-gutter-md">
+          <a data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="{{ base_url }}connexion" class="inline-flex items-center justify-center gap-gutter-sm rounded bg-light-primary text-light-on-primary px-gutter-md py-gutter-sm font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
+            <span data-design-text-token="label-lg">Se connecter</span>
+          </a>
+          <a href="#tarifs" class="inline-flex items-center justify-center gap-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant px-gutter-md py-gutter-sm font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Consulter les tarifs en Ar</span>
+          </a>
+        </div>
+
+        <!-- Grand visuel panoramique vivant + barre d'indicateurs -->
+        <div class="w-full mt-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden text-left">
+          <div class="relative">
+            <img src="{{ base_url }}assets/img/hero-image.jpeg" alt="Barrage hydroélectrique et centrale solaire à Madagascar" class="w-full h-96 object-cover">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-light-outline-variant bg-light-surface-container-lowest">
+            <div class="p-gutter-lg flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-light-primary text-[24px]" aria-hidden="true">location_on</span>
+              <div>
+                <p class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">6 Régions</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Réseaux interconnectés</p>
+              </div>
+            </div>
+            <div class="p-gutter-lg flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-light-primary text-[24px]" aria-hidden="true">speed</span>
+              <div>
+                <p class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">248 400</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Compteurs Eau & Électricité</p>
+              </div>
+            </div>
+            <div class="p-gutter-lg flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-light-primary text-[24px]" aria-hidden="true">smartphone</span>
+              <div>
+                <p class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">MVola · Orange · Airtel</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Règlement instantané en Ar</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 1 : Nos Missions (Texte éditorial + Illustration, sans cartes ni tableaux) -->
+      <section id="missions" class="max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center pt-gutter-lg">
+        <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+          <span class="font-label text-label-sm pill-eau px-gutter-md py-gutter-xs rounded-full self-start" data-design-text-token="label-sm">Nos Missions</span>
+          <h2 class="font-headline text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">
+            Garantir un accès continu, équitable et transparent à l'eau et à l'électricité.
+          </h2>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty max-w-prose" data-design-text-token="body-md">
+            Mandatée par le gouvernement malagasy, Rano & Jiro Madagascar a pour mission première de produire, acheminer et distribuer l'eau potable ainsi que l'énergie électrique dans les foyers, les hôpitaux, les écoles et les entreprises de l'île.
+          </p>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty max-w-prose" data-design-text-token="body-md">
+            Au quotidien, nos équipes régionales veillent à la fiabilité des relevés de compteurs, à la modernisation des réseaux de proximité et à une facturation claire en Ariary (Ar), sans intermédiaire superflu.
+          </p>
+          <div class="flex flex-wrap items-center gap-gutter-lg pt-gutter-sm border-t border-light-outline-variant">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-light-primary text-[20px]" aria-hidden="true">water_drop</span>
+              <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Eau potable sécurisée</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-light-primary text-[20px]" aria-hidden="true">bolt</span>
+              <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Distribution électrique stable</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <img src="{{ base_url }}assets/img/panneau-solaire-madagascar.jpeg" alt="Illustration éditoriale de la distribution d'eau potable et d'électricité à Madagascar" class="w-full h-96 object-cover rounded-lg">
+        </div>
+      </section>
+
+      <!-- Section 2 : Nos Aspirations (Illustration + Texte éditorial, sans cartes ni tableaux) -->
+      <section id="aspirations" class="max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center pt-gutter-lg">
+        <div class="lg:col-span-6 order-2 lg:order-1">
+          <img src="{{ base_url }}assets/img/barrage-hydro-madagascar.jpeg" alt="Illustration éditoriale de l'avenir énergétique solaire et hydroélectrique de Madagascar" class="w-full h-96 object-cover rounded-lg">
+        </div>
+
+        <div class="lg:col-span-6 order-1 lg:order-2 flex flex-col gap-gutter-md">
+          <span class="font-label text-label-sm pill-elec px-gutter-md py-gutter-xs rounded-full self-start" data-design-text-token="label-sm">Nos Aspirations · Vision 2030</span>
+          <h2 class="font-headline text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">
+            Bâtir l'autonomie énergétique durable de Madagascar.
+          </h2>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty max-w-prose" data-design-text-token="body-md">
+            Nous aspirons à une île où chaque région — des Hauts-Plateaux aux zones côtières — bénéficie d'une énergie propre issue de l'hydroélectricité et du solaire, tout en préservant nos ressources en eau.
+          </p>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty max-w-prose" data-design-text-token="body-md">
+            Par la numérisation des relevés et l'intégration des paiements locaux en Ariary (Ar), notre ambition est d'offrir aux citoyens un service public moderne, calme, fiable et tourné vers l'avenir des générations malagasy.
+          </p>
+          <div class="pt-gutter-sm">
+            <a data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="{{ base_url }}connexion" class="inline-flex items-center justify-center gap-gutter-sm rounded bg-light-primary text-light-on-primary px-gutter-md py-gutter-sm font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
+              <span data-design-text-token="label-lg">Se connecter à la plateforme</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Pied de page -->
+    <footer class="bg-light-surface-container-low border-t border-light-outline-variant px-gutter-xl py-gutter-lg">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-gutter-md text-light-on-surface-variant">
+        <span class="font-body text-body-sm" data-design-text-token="body-sm">Rano & Jiro Madagascar · Entreprise publique commissionnée par l'État Malagasy</span>
+        <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">Antananarivo · 6 Régions · Ariary (Ar)</span>
+      </div>
+    </footer>
+
+  </div>
+{% endblock %}

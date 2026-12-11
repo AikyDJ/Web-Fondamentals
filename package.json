@@ -1,0 +1,20 @@
+{
+  "name": "web-fondamentals",
+  "private": true,
+  "description": "Front-end build for the Rano & Jiro Pro pages (Tailwind CSS, compiled locally).",
+  "scripts": {
+    "build:fonts": "node scripts/copy-fonts.mjs",
+    "build:css": "tailwindcss -i ./resources/css/jirama.css -o ./public/assets/css/jirama.css --minify",
+    "build": "npm run build:fonts && npm run build:css",
+    "watch:css": "tailwindcss -i ./resources/css/jirama.css -o ./public/assets/css/jirama.css --watch"
+  },
+  "devDependencies": {
+    "@fontsource/instrument-sans": "^5.3.1",
+    "@fontsource/material-symbols-outlined": "^5.3.12",
+    "@fontsource/spline-sans-mono": "^5.3.1",
+    "@fontsource/wix-madefor-display": "^5.3.1",
+    "@tailwindcss/container-queries": "^0.1.1",
+    "@tailwindcss/forms": "^0.5.11",
+    "tailwindcss": "^3.4.17"
+  }
+}

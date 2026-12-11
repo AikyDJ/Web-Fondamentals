@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Rano &amp; Jiro Pro{% endblock %}</title>
+  <link href="{{ base_url }}assets/css/jirama.css" rel="stylesheet">
+  <script src="{{ base_url }}assets/js/jirama.js" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  {% block body %}{% endblock %}
+  {% include 'jirama/_confirm_delete.twig' %}
+</body>
+</html>
