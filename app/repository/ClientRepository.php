@@ -51,13 +51,15 @@ final class ClientRepository
         $stmt->execute();
 
         /** @var array<int, array<string, mixed>> $rows */
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+        return $rows;
     }
 
     public function countAll(): int
     {
         $stmt = $this->pdo->query('SELECT COUNT(*) FROM client');
+        $stmt = $stmt === false ? throw new RuntimeException('Unable to count clients.') : $stmt;
 
         return (int) $stmt->fetchColumn();
     }
