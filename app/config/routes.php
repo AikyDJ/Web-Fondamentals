@@ -47,6 +47,7 @@ $router->group('', function (Router $router) {
                 $router->get('', [ClientController::class, 'index']);
                 $router->post('', [ClientController::class, 'store']);
                 $router->get('/@id:[0-9]+', [ClientController::class, 'detail']);
+                $router->get('/@id:[0-9]+/edit', [ClientController::class, 'edit']);
             });
         }, [AuthMiddleware::class]);
     }, [JiramaCspMiddleware::class]);

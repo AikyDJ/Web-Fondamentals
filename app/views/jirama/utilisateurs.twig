@@ -50,16 +50,14 @@
           <section class="lg:col-span-7 flex flex-col gap-gutter-md">
             <div class="flex items-center justify-between">
               <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Annuaire des utilisateurs</h2>
-              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Table Utilisateur · {{ clients|default([])|length }} profil(s)</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Table Utilisateur · {{ total_clients|number_format }} profil(s)</span>
             </div>
 
             <div data-component-id="table-selectable" data-component-type="table" data-component-variant="selectable" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden w-full">
               <table class="w-full text-left border-collapse">
                 <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
                   <tr>
-                    <th scope="col" class="px-gutter-md py-gutter-sm w-10">
-                      <input type="checkbox" aria-label="Tout sélectionner" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
-                    </th>
+
                     <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface-variant"><span data-design-text-token="label-lg">Nom complet</span></th>
                     <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface-variant"><span data-design-text-token="label-lg">Rôle</span></th>
                     <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface-variant"><span data-design-text-token="label-lg">Secteur</span></th>
@@ -68,14 +66,12 @@
                 </thead>
                 <tbody class="divide-y divide-light-outline-variant">
                   {% for client in clients|default([]) %}
-                  <tr class="{{ loop.first ? 'bg-light-secondary-container' : '' }}" {{ loop.first ? 'aria-selected="true"' : '' }}>
-                    <td class="px-gutter-md py-gutter-md">
-                      <input type="checkbox" {{ loop.first ? 'checked' : '' }} aria-label="Sélectionner {{ client.prenom|default('') }} {{ client.nom|default('') }}" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
-                    </td>
+                  <tr>
+
                     <td class="px-gutter-md py-gutter-md font-body text-body-md text-light-on-surface">
                       <span data-design-text-token="body-md">{{ client.nom|default('') }} {{ client.prenom|default('') }}</span>
                     </td>
-                    <td class="px-gutter-md py-gutter-md font-label text-label-sm {{ loop.first ? 'text-light-primary' : 'text-light-on-surface' }}">
+                    <td class="px-gutter-md py-gutter-md font-label text-label-sm text-light-on-surface">
                       <span data-design-text-token="label-sm">{{ client.role|default('Client / Abonné') }}</span>
                     </td>
                     <td class="px-gutter-md py-gutter-md font-body text-body-sm text-light-on-surface-variant">
@@ -85,6 +81,17 @@
                       <a href="{{ base_url }}utilisateurs/{{ client.id|default('') }}" class="inline-flex items-center gap-gutter-xs rounded  px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change" aria-label="Voir le profil de {{ client.prenom|default('') }} {{ client.nom|default('') }}">
                         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
                       </a>
+                      {# edit bt#}
+                      <a href="{{ base_url }}utilisateurs/{{ client.id|default('') }}/edit" class="inline-flex items-center gap-gutter-xs rounded  px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change" aria-label="Modifier le profil de {{ client.prenom|default('') }} {{ client.nom|default('') }}">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                      </a>
+                      {# delete bt#}
+                      <form action="{{ base_url }}utilisateurs/{{ client.id|default('') }}/delete" method="post" class="inline" data-confirm="Voulez-vous vraiment supprimer {{ client.prenom|default('') }} {{ client.nom|default('') }} ? Cette action est irréversible.">
+                        <button type="submit" class="inline-flex items-center gap-gutter-xs rounded  px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change" aria-label="Supprimer le profil de {{ client.prenom|default('') }} {{ client.nom|default('') }}">
+                          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                        </button>
+                      </form>
+                    </td>
                   </tr>
                   {% else %}
                   <tr>
@@ -95,6 +102,24 @@
                   {% endfor %}
                 </tbody>
               </table>
+              {# page links #}
+              <div class="flex items-center justify-between px-gutter-md py-gutter-sm bg-light-surface-container-low border-t border-light-outline-variant">
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Page {{ current_page|default(1) }} sur {{ total_pages|default(1) }}</span>
+                <div class="flex items-center gap-gutter-xs">
+                  {% if current_page|default(1) > 1 %}
+                  <a href="{{ base_url }}utilisateurs?page={{ current_page - 1 }}" class="inline-flex items-center gap-gutter-xs rounded bg-light-surface-container px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change" aria-label="Page précédente">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+                    <span>Précédent</span>
+                  </a>
+                  {% endif %}
+                  {% if current_page|default(1) < total_pages|default(1) %}
+                  <a href="{{ base_url }}utilisateurs?page={{ current_page + 1 }}" class="inline-flex items-center gap-gutter-xs rounded bg-light-surface-container px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change" aria-label="Page suivante">
+                    <span>Suivant</span>
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+                  </a>
+                  {% endif %}
+                </div>
+              </div>
             </div>
           </section>
 

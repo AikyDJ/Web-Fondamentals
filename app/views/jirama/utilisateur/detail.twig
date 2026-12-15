@@ -15,10 +15,18 @@
                     <span class="text-light-outline">/</span>
                     <h1 class="font-headline text-headline-md text-light-on-surface truncate" data-design-text-token="headline-md">Détail utilisateur</h1>
                 </div>
-                <a href="{{ base_url }}utilisateurs" class="inline-flex items-center justify-center gap-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-xs font-label text-label-lg text-light-on-surface hover:bg-light-surface-container">
-                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">list</span>
-                    <span data-design-text-token="label-lg">Retour à la liste</span>
-                </a>
+                <div class="flex items-center gap-gutter-sm">
+                    {% if client %}
+                        <a href="{{ base_url }}utilisateurs/{{ client.id }}/edit" class="inline-flex items-center justify-center gap-gutter-sm rounded bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs font-label text-label-lg hover:bg-light-primary-container">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                            <span data-design-text-token="label-lg">Modifier</span>
+                        </a>
+                    {% endif %}
+                    <a href="{{ base_url }}utilisateurs" class="inline-flex items-center justify-center gap-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-xs font-label text-label-lg text-light-on-surface hover:bg-light-surface-container">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">list</span>
+                        <span data-design-text-token="label-lg">Retour à la liste</span>
+                    </a>
+                </div>
             </header>
 
             <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-lg">

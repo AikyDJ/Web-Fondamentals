@@ -10,7 +10,7 @@ Create the Jirama SQLite tables and insert repeatable demo data with:
 php runway seed
 ```
 
-The seeder creates 3 active test accounts sharing one password:
+The table structure is read from `script/seed.sql`; the command then inserts the demo data. The seeder creates 3 active test accounts sharing one password:
 
 | E-mail | Rôle |
 |--------|------|
@@ -31,3 +31,4 @@ npm run build
 
 Les fichiers générés sont servis depuis `public/assets/` (`css/jirama.css`, `fonts/`, `img/`).
 
+>

@@ -15,10 +15,18 @@ use Throwable;
 /**
  * Create the Jirama SQLite schema and insert safe demo data.
  *
+ * The table structure lives in script/seed.sql; this command reads it and
+ * then inserts the demo rows (test users, client, meter and readings).
+ *
  * Usage: php runway seed
  */
 class SeedCommand extends AbstractBaseCommand
 {
+    /**
+     * Schema that the seeder rebuilds, relative to the project root.
+     */
+    private const SEED_SQL_FILE = '/script/seed.sql';
+
     /**
      * Comptes de démonstration créés par `php runway seed`.
      * Le mot de passe est commun et fourni par SEED_TEST_PASSWORD, sinon
@@ -91,7 +99,7 @@ class SeedCommand extends AbstractBaseCommand
      */
     public static function seed(SimplePdo $db, ?string $password = null): array
     {
-        self::resetSchema($db);
+        self::applySeedSql($db, self::loadSeedSql());
 
         $password = $password ?? bin2hex(random_bytes(12));
         $passwordHash = password_hash($password, PASSWORD_DEFAULT);
@@ -126,10 +134,19 @@ class SeedCommand extends AbstractBaseCommand
             );
             $clientInsert->execute([(int) $userId, 'Rakoto', 'Hery', 'Analakely', 'client@jirama.test', '0340000000']);
 
-            $meterInsert = $db->prepare(
-                'INSERT INTO compteur (user_id, num_serie) VALUES (?, ?)'
+            $meterTypeId = $db->fetchField(
+                'SELECT id FROM type_compteur WHERE lib = ?',
+                ['Electricite']
             );
-            $meterInsert->execute([(int) $userId, 74001234]);
+            if ($meterTypeId === false || $meterTypeId === null) {
+                throw new RuntimeException('Unable to find the demo meter type.');
+            }
+
+            $meterInsert = $db->prepare(
+                'INSERT INTO compteur (user_id, num_serie, type_compteur_id)
+                 VALUES (?, ?, ?)'
+            );
+            $meterInsert->execute([(int) $userId, 74001234, (int) $meterTypeId]);
             $meterId = $db->fetchField(
                 'SELECT id FROM compteur WHERE num_serie = ?',
                 [74001234]
@@ -139,26 +156,16 @@ class SeedCommand extends AbstractBaseCommand
             }
 
             $readings = [
-                ['2026-12-01', 128.5],
-                ['2026-12-07', 134.2],
+                ['2026-12-01', 128],
+                ['2026-12-07', 134],
             ];
-            $consumptionInsert = $db->prepare(
-                'INSERT INTO consommation (valeur_kwh) VALUES (?)'
-            );
             $readingInsert = $db->prepare(
-                'INSERT INTO releve_consommation
-                    (compteur_id, consommation_id, date_releve)
+                'INSERT INTO releve_consommation (compteur_id, valeur_cons, date_releve)
                  VALUES (?, ?, ?)'
             );
 
             foreach ($readings as [$date, $value]) {
-                $consumptionInsert->execute([$value]);
-                $consumptionId = $db->lastInsertId();
-                if ($consumptionId === '0') {
-                    throw new RuntimeException('Unable to retrieve a demo consumption record.');
-                }
-
-                $readingInsert->execute([(int) $meterId, (int) $consumptionId, $date]);
+                $readingInsert->execute([(int) $meterId, $value, $date]);
             }
 
             $db->commit();
@@ -173,88 +180,59 @@ class SeedCommand extends AbstractBaseCommand
     }
 
     /**
-     * Reset Jirama tables so the seeder can rebuild a known-good schema/data set.
+     * Read the canonical Jirama schema from script/seed.sql.
      */
-    private static function resetSchema(SimplePdo $db): void
+    private static function loadSeedSql(): string
     {
-        $db->exec('PRAGMA foreign_keys = OFF');
-        $db->exec('DROP TABLE IF EXISTS login_attempt');
-        $db->exec('DROP TABLE IF EXISTS releve_consommation');
-        $db->exec('DROP TABLE IF EXISTS compteur');
-        $db->exec('DROP TABLE IF EXISTS consommation');
-        $db->exec('DROP TABLE IF EXISTS client');
-        $db->exec('DROP TABLE IF EXISTS users');
-        $db->exec('PRAGMA foreign_keys = ON');
+        $path = dirname(__DIR__, 2) . self::SEED_SQL_FILE;
+        $sql = file_get_contents($path);
+        if ($sql === false || trim($sql) === '') {
+            throw new RuntimeException('Unable to read the seed SQL file: ' . $path);
+        }
 
-        $db->exec(
-            "CREATE TABLE users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                email TEXT NOT NULL UNIQUE COLLATE NOCASE,
-                password_hash TEXT NOT NULL,
-                role TEXT NOT NULL DEFAULT 'user'
-                    CHECK (role IN ('admin', 'user', 'gestionnaire')),
-                is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
-                last_login_at TEXT DEFAULT NULL,
-                created_at TEXT NOT NULL DEFAULT
-                    (strftime('%Y-%m-%d %H:%M:%S', 'now', 'localtime')),
-                updated_at TEXT NOT NULL DEFAULT
-                    (strftime('%Y-%m-%d %H:%M:%S', 'now', 'localtime'))
-            )"
-        );
-        $db->exec('CREATE INDEX IF NOT EXISTS idx_users_role ON users(role)');
-        $db->exec(
-            "CREATE TABLE login_attempt (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                ip_address TEXT NOT NULL UNIQUE,
-                attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
-                last_attempt_at TEXT NOT NULL DEFAULT
-                    (strftime('%Y-%m-%d %H:%M:%S', 'now'))
-            )"
-        );
-        $db->exec(
-            'CREATE INDEX IF NOT EXISTS idx_login_attempt_last_attempt_at
-                ON login_attempt(last_attempt_at)'
-        );
-        $db->exec(
-            'CREATE TABLE client (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                id_user INTEGER NOT NULL,
-                nom TEXT NOT NULL,
-                prenom TEXT NOT NULL,
-                adresse TEXT NOT NULL,
-                email TEXT NOT NULL UNIQUE COLLATE NOCASE,
-                telephone TEXT NOT NULL UNIQUE,
-                created_at TEXT NOT NULL DEFAULT
-                    (strftime(\'%Y-%m-%d %H:%M:%S\', \'now\', \'localtime\')),
-                updated_at TEXT NOT NULL DEFAULT
-                    (strftime(\'%Y-%m-%d %H:%M:%S\', \'now\', \'localtime\')),
-                FOREIGN KEY (id_user) REFERENCES users(id)
-            )'
-        );
-        $db->exec(
-            'CREATE TABLE compteur (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                user_id INTEGER NOT NULL,
-                num_serie INTEGER NOT NULL UNIQUE,
-                FOREIGN KEY (user_id) REFERENCES users(id)
-            )'
-        );
-        $db->exec(
-            'CREATE TABLE consommation (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                valeur_kwh REAL NOT NULL
-            )'
-        );
-        $db->exec(
-            'CREATE TABLE releve_consommation (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                compteur_id INTEGER NOT NULL,
-                consommation_id INTEGER NOT NULL,
-                date_releve DATE NOT NULL,
-                FOREIGN KEY (compteur_id) REFERENCES compteur(id),
-                FOREIGN KEY (consommation_id) REFERENCES consommation(id),
-                UNIQUE (compteur_id, date_releve)
-            )'
-        );
+        return $sql;
+    }
+
+    /**
+     * Drop/recreate the Jirama tables using the statements from script/seed.sql.
+     */
+    private static function applySeedSql(SimplePdo $db, string $sql): void
+    {
+        foreach (self::splitSql($sql) as $statement) {
+            $db->exec($statement);
+        }
+    }
+
+    /**
+     * Split a multi-statement SQL file into individual executable statements.
+     *
+     * @return array<int,string>
+     */
+    private static function splitSql(string $sql): array
+    {
+        // Strip full-line `--` comments before splitting on statement boundaries.
+        $lines = preg_split('/\R/u', $sql);
+        $cleaned = [];
+        if ($lines !== false) {
+            foreach ($lines as $line) {
+                if (strpos(ltrim($line), '--') === 0) {
+                    continue;
+                }
+                $cleaned[] = $line;
+            }
+        }
+
+        $parts = preg_split('/;\s*[\r\n]+/u', implode("\n", $cleaned));
+        $statements = [];
+        if ($parts !== false) {
+            foreach ($parts as $part) {
+                $part = trim($part);
+                if ($part !== '') {
+                    $statements[] = $part;
+                }
+            }
+        }
+
+        return $statements;
     }
 }
